@@ -5,8 +5,54 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:AniTrack"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="AniTrack" Height="450" Width="800" MinWidth="800" MinHeight="450">
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="150" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="340" />
+        </Grid.ColumnDefinitions>
 
+        <Border Grid.Column="0">
+            <DockPanel>
+                <Label Content="Navigation" DockPanel.Dock="Top" Height="29"/>
+                <CheckBox DockPanel.Dock="Bottom"  IsChecked="False" Height="38">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Dark theme" VerticalAlignment="Center" />
+                    </StackPanel>
+                </CheckBox>
+                <StackPanel>
+                    <RadioButton IsChecked="True">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Library" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton IsChecked="False">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Search" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton IsChecked="False">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Statistics" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Grid.Column="1" >
+            <StackPanel>
+                <Label Content="Content" />
+                <TextBlock Text="The content will be displayed here." />
+            </StackPanel>
+        </Border>
+        <Border Grid.Column="2" >
+            <StackPanel>
+                <Label Content="Details" />
+                <TextBlock Text="This is where the details will be displayed." />
+            </StackPanel>
+        </Border>
     </Grid>
+
+
 </Window>
