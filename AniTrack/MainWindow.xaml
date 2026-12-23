@@ -41,10 +41,14 @@
             </DockPanel>
         </Border>
         <Border Grid.Column="1" >
-            <StackPanel>
-                <Label Content="Content" />
-                <TextBlock Text="The content will be displayed here." />
-            </StackPanel>
+            <ListBox ItemsSource="{Binding LibraryViewModel._libraryEntries}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Title}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
         </Border>
         <Border Grid.Column="2" >
             <StackPanel>
