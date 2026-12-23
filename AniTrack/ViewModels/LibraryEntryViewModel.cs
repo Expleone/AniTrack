@@ -92,8 +92,11 @@ namespace AniTrack.ViewModels
             }
         }
 
+        public string? ImageUrl
+        {
+            get => _entry.Anime.ImageUrl;
+        }
 
-        
         public int Watched
         {
             get => _entry.Watched;
