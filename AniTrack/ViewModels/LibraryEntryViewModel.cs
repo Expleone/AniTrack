@@ -1,0 +1,134 @@
+﻿using AniTrack.Models;
+using AniTrack.Support;
+
+namespace AniTrack.ViewModels
+{
+    public class LibraryEntryViewModel : ViewModelBase
+    {
+        private readonly LibraryEntry _entry;
+        private readonly Func<Task> _save;
+        public RelayCommand MarkNextCommand{ get; }
+
+        public LibraryEntryViewModel(LibraryEntry entry, Func<Task> save)
+        {
+            _entry = entry;
+            _save = save;
+            MarkNextCommand = new RelayCommand(_ => MarkNext(), _ => CanMarkNext());
+
+        }
+
+        public LibraryEntry Entry { get => _entry; }
+        public AnimeModel Anime { get => _entry.Anime; }
+        public WatchStatus Status { 
+            get => _entry.Status;
+            set {
+                if(_entry.Status != value)
+                {
+                    _entry.Status = value;
+                    OnPropertyChanged(nameof(Status));
+                }
+            } 
+        }
+        public int Score
+        {
+            get => _entry.Score;
+            set
+            {
+                if (_entry.Score != value)
+                {
+                    _entry.Score = value;
+                    OnPropertyChanged(nameof(Score));
+                }
+            }
+        }
+        public string? Notes
+        {
+            get => _entry.Notes;
+            set
+            {
+                if (_entry.Notes != value)
+                {
+                    _entry.Notes = value;
+                    OnPropertyChanged(nameof(Notes));
+                }
+            }
+        }
+        public DateTime? StartDate
+        {
+            get => _entry.StartDate;
+            set
+            {
+                if (_entry.StartDate != value)
+                {
+                    _entry.StartDate = value;
+                    OnPropertyChanged(nameof(StartDate));
+                }
+            }
+        }
+        public DateTime? EndDate
+        {
+            get => _entry.EndDate;
+            set
+            {
+                if (_entry.EndDate != value)
+                {
+                    _entry.EndDate = value;
+                    OnPropertyChanged(nameof(EndDate));
+                }
+            }
+        }
+        public DateTime? LastWatched
+        {
+            get => _entry.LastWatched;
+            set
+            {
+                if (_entry.LastWatched != value)
+                {
+                    _entry.LastWatched = value;
+                    OnPropertyChanged(nameof(LastWatched));
+                }
+            }
+        }
+
+
+        
+        public int Watched
+        {
+            get => _entry.Watched;
+            set
+            {
+                if (_entry.Watched != value)
+                {
+                    _entry.Watched = value;
+                    OnPropertyChanged(nameof(Watched));
+                    OnPropertyChanged(nameof(WatchedDisplay));
+                    OnPropertyChanged(nameof(ProgressBarMax));
+                }
+            }
+        }
+
+
+        public string WatchedDisplay => $"{Watched}/{Anime.Episodes?.ToString() ?? "?"}";
+
+        public int ProgressBarMax => Anime.Episodes ?? (Watched*2 == 0 ? 1 : Watched*2);
+
+        public bool CanMarkNext() => !(Watched >= _entry.Anime.Episodes);
+
+        public async void MarkNext()
+        {
+            if (CanMarkNext())
+            {
+                Watched++;
+                LastWatched = DateTime.Now;
+                try
+                {
+                    await _save();  
+                }
+                catch (Exception)
+                {
+                    //TODO: Handle the exception (e.g., log it, show a message to the user, etc.)  
+                }
+            }
+        }
+    }
+}
