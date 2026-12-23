@@ -4,12 +4,15 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace AniTrack.Services
 {
+
     public class JsonLibraryStorage : ILibraryStorage
     {
-        private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+        private readonly SemaphoreSlim _gate = new(1, 1);
+        private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }, RespectRequiredConstructorParameters = true };
 
         private readonly string _dir;
         private readonly string _path;
@@ -28,17 +31,36 @@ namespace AniTrack.Services
                 return new List<LibraryEntry>();
             }
 
-            await using FileStream stream = File.OpenRead(_path);
-            List<LibraryEntry> library = await JsonSerializer.DeserializeAsync<List<LibraryEntry>>(stream, JsonOptions)
-                ?? new List<LibraryEntry>();
-            return library;
+            try
+            {
+                await using FileStream stream = File.OpenRead(_path);
+                return await JsonSerializer.DeserializeAsync<List<LibraryEntry>>(stream, JsonOptions)
+                    ?? new List<LibraryEntry>();
+            }
+            catch (JsonException)
+            {
+                string backupPath = $"{_path}.corrupt";
+                File.Move(_path, backupPath, overwrite: true);
+                return new List<LibraryEntry>();
+            }
         }
 
         public async Task SaveAsync(List<LibraryEntry> entries)
         {
-            Directory.CreateDirectory(_dir);
-            await using FileStream stream = File.Create(_path);
-            await JsonSerializer.SerializeAsync(stream, entries, JsonOptions);
+            await _gate.WaitAsync();
+            try
+            {
+                Directory.CreateDirectory(_dir);
+                await using (FileStream stream = File.Create($"{_path}.tmp"))
+                {
+                    await JsonSerializer.SerializeAsync(stream, entries, JsonOptions);
+                }
+                File.Move($"{_path}.tmp", _path, overwrite: true);
+            }
+            finally
+            {
+                _gate.Release();
+            }
         }
     }
 }
