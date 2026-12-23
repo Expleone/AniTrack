@@ -7,12 +7,14 @@ namespace AniTrack.ViewModels
     {
         private readonly LibraryEntry _entry;
         private readonly Func<Task> _save;
+        private readonly LibraryViewModel _library;
         public RelayCommand MarkNextCommand{ get; }
 
-        public LibraryEntryViewModel(LibraryEntry entry, Func<Task> save)
+        public LibraryEntryViewModel(LibraryEntry entry, Func<Task> save, LibraryViewModel library)
         {
             _entry = entry;
             _save = save;
+            _library = library;
             MarkNextCommand = new RelayCommand(_ => MarkNext(), _ => CanMarkNext());
 
         }
@@ -105,6 +107,10 @@ namespace AniTrack.ViewModels
                     OnPropertyChanged(nameof(ProgressBarMax));
                 }
             }
+        }
+        public string Title
+        {
+            get => _entry.Anime.Title ?? _entry.Anime.TitleEnglish ?? _entry.Anime.TitleJapanese ?? "Unknown Title";
         }
 
 
