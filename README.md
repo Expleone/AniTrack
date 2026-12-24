@@ -39,7 +39,9 @@ You can also open `AniTrack.slnx` in a version of Visual Studio that supports .N
 
 ## Data source
 
-Anime data will come from the [Jikan API](https://jikan.moe/), a free, unofficial MyAnimeList API. It needs no API key. AniTrack is not affiliated with Jikan or MyAnimeList.
+Anime data will come from the [Tenrai API](https://tenrai.org/), a free, unofficial MyAnimeList API. It needs no API key. AniTrack is not affiliated with Tenrai or MyAnimeList.
+
+The original design document specified the Jikan API. Its public service was [discontinued on 1 October 2026](https://github.com/jikan-me/jikan-rest/issues/613), so AniTrack uses Tenrai, which follows the same data format.
 
 ## Use of AI
 
