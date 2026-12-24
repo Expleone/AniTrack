@@ -17,7 +17,8 @@ namespace AniTrack
             base.OnStartup(e);
             var storage = new JsonLibraryStorage();
             var libraryViewModel = new LibraryViewModel(storage);
-            var mainViewModel = new MainViewModel(libraryViewModel);
+            var searchViewModel = new SearchViewModel();
+            var mainViewModel = new MainViewModel(libraryViewModel, searchViewModel);
             var mainWindow = new MainWindow
             {
                 DataContext = mainViewModel

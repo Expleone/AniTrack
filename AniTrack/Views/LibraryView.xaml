@@ -6,32 +6,50 @@
              xmlns:local="clr-namespace:AniTrack.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <ListBox ItemsSource="{Binding Items}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-        <ListBox.ItemTemplate>
-            <DataTemplate>
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Border Background="Gray" Height="200" Grid.Row="0">
-                        <Image Source="{Binding ImageUrl}" Height="200" Stretch="Uniform" />
-                    </Border>
-                    <Grid Grid.Row="1">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="100"/>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding Title}" Grid.Column="0" TextTrimming="CharacterEllipsis" />
-                        <ProgressBar Value="{Binding Watched, Mode=OneWay}" Maximum="{Binding ProgressBarMax}" Grid.Column="1" />
-                        <TextBlock Text="{Binding WatchedDisplay}" Grid.Column="2" />
-                        <Button Content="Mark Next" Grid.Column="3" Command="{Binding MarkNextCommand}" />
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Styles/LibraryStyle.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
 
+    <Grid>
+        <ListBox ItemsSource="{Binding Items}" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Border Background="Gray" Height="200" Grid.Row="0">
+                            <Image Source="{Binding ImageUrl}" Height="200" Stretch="Uniform" />
+                        </Border>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Title}" Grid.Column="0" TextTrimming="CharacterEllipsis" />
+                            <ProgressBar Value="{Binding Watched, Mode=OneWay}" Maximum="{Binding ProgressBarMax}" Grid.Column="1" />
+                            <TextBlock Text="{Binding WatchedDisplay}" Grid.Column="2" />
+                            <Button Content="Mark Next" Grid.Column="3" Command="{Binding MarkNextCommand}" />
+
+                        </Grid>
                     </Grid>
-                </Grid>
-            </DataTemplate>
-        </ListBox.ItemTemplate>
-    </ListBox>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Style="{StaticResource LibraryLoadingMessageStyle}"
+                           Text="Loading..."
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+        <TextBlock Style="{StaticResource LibraryEmptyMessageStyle}"
+                           Text="The library is empty."
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+    </Grid>
 </UserControl>

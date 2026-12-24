@@ -5,20 +5,22 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:AniTrack"
         xmlns:views="clr-namespace:AniTrack.Views"
+        xmlns:vm="clr-namespace:AniTrack.ViewModels"
         mc:Ignorable="d"
         Title="AniTrack" Height="450" Width="800" MinWidth="800" MinHeight="450">
     <Window.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Styles/LibraryStyle.xaml" />
-            </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
+        <DataTemplate DataType="{x:Type vm:LibraryViewModel}">
+            <views:LibraryView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SearchViewModel}">
+            <views:SearchView />
+        </DataTemplate>
     </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="150" />
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="340" />
+            <ColumnDefinition Width="250" />
         </Grid.ColumnDefinitions>
 
         <Border Grid.Column="0">
@@ -30,17 +32,17 @@
                     </StackPanel>
                 </CheckBox>
                 <StackPanel>
-                    <RadioButton IsChecked="True">
+                    <RadioButton IsChecked="True" Command="{Binding OpenPageCommand}" CommandParameter="{Binding LibraryViewModel}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="Library" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
-                    <RadioButton IsChecked="False">
+                    <RadioButton IsChecked="False" Command="{Binding OpenPageCommand}" CommandParameter="{Binding SearchViewModel}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="Search" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
-                    <RadioButton IsChecked="False">
+                    <RadioButton IsChecked="False" IsEnabled="False">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="Statistics" VerticalAlignment="Center" />
                         </StackPanel>
@@ -49,17 +51,7 @@
             </DockPanel>
         </Border>
         <Border Grid.Column="1">
-            <Grid DataContext="{Binding LibraryViewModel}">
-                <views:LibraryView />
-                <TextBlock Style="{StaticResource LibraryLoadingMessageStyle}"
-                   Text="Loading..."
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center" />
-                <TextBlock Style="{StaticResource LibraryEmptyMessageStyle}"
-                   Text="The library is empty."
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center" />
-            </Grid>
+            <ContentControl Content="{Binding CurrentViewModel}" />
         </Border>
         <Border Grid.Column="2" >
             <StackPanel>
