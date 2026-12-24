@@ -22,8 +22,31 @@ namespace AniTrack.Services
         public async Task<AnimeSearchResult> SearchAnimeAsync(string query, int page)
         {
             string url = $"anime?q={Uri.EscapeDataString(query)}&limit=25&page={page}&sfw";
-            AnimeSearchResponse? response =
-                await _http.GetFromJsonAsync<AnimeSearchResponse>(url, Options);
+            AnimeSearchResponse? response;
+            try{
+                    response = await _http.GetFromJsonAsync<AnimeSearchResponse>(url, Options);
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+            {
+                throw new AnimeApiException("Too many requests. Please try again later.", ex);
+            }
+            catch (HttpRequestException ex)
+            {
+                if (ex.StatusCode == null)
+                {
+                    throw new AnimeApiException("No internet connection", ex);
+                }
+                throw new AnimeApiException($"HTTP error: {ex.StatusCode}", ex);
+            }
+            catch (TaskCanceledException ex)
+            {
+                throw new AnimeApiException("The library took too long to answer. Try again.", ex);
+            }
+            catch (JsonException ex)
+            {
+                throw new AnimeApiException("Failed to parse response", ex);
+            }
+
             AnimeSearchResult result = new AnimeSearchResult(
                 response?.Pagination?.LastVisiblePage ?? 0,
                 response?.Pagination?.CurrentPage ?? 0,
