@@ -63,6 +63,12 @@ namespace AniTrack.ViewModels
             get => _NothingFound;
             private set => SetProperty(ref _NothingFound, value);
         }
+        private string _pageInfo = string.Empty;
+        public string PageInfo
+        {
+            get => _pageInfo;
+            private set => SetProperty(ref _pageInfo, value);
+        }
 
         public bool CanSearch() => !string.IsNullOrWhiteSpace(SearchQuery) && !IsSearching;
 
@@ -77,6 +83,7 @@ namespace AniTrack.ViewModels
             
             try
             {
+                NothingFound = false;
                 var response = await _animeApi.SearchAnimeAsync(query, page);
                 SearchResults.Clear();
                 foreach (var anime in response.Results)
@@ -86,6 +93,7 @@ namespace AniTrack.ViewModels
                 TotalPages = response.NumberOfPages;
                 NothingFound = !response.Results.Any();
                 _lastQuery = query;
+                PageInfo = $"Page {response.CurrentPage} of {response.NumberOfPages}";
                 CurrentPage = response.CurrentPage;
             }
             catch (AnimeApiException ex)
