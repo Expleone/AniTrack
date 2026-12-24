@@ -17,7 +17,8 @@ namespace AniTrack
             base.OnStartup(e);
             var storage = new JsonLibraryStorage();
             var libraryViewModel = new LibraryViewModel(storage);
-            var searchViewModel = new SearchViewModel();
+            var animeApi = new TenraiApi();
+            var searchViewModel = new SearchViewModel(animeApi, libraryViewModel);
             var mainViewModel = new MainViewModel(libraryViewModel, searchViewModel);
             var mainWindow = new MainWindow
             {

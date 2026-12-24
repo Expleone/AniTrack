@@ -35,7 +35,21 @@ namespace AniTrack.ViewModels
         {
             _storage = storage;
         }
-
+        public void AddEntry(AnimeModel anime)
+        {
+            var entry = new LibraryEntry(anime, WatchStatus.PlanToWatch)
+            {
+                Score = 0,
+                Notes = string.Empty,
+                StartDate = null,
+                EndDate = null,
+                LastWatched = null,
+                Watched = 0
+            };
+            var entryViewModel = new LibraryEntryViewModel(entry, SaveAllAsync, this);
+            Items.Add(entryViewModel);
+            SaveAllAsync();
+        }
 
     }
 }
