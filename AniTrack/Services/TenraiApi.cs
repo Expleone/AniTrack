@@ -1,0 +1,52 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
+using AniTrack.Models;
+
+namespace AniTrack.Services
+{
+    public class TenraiApi : IAnimeApi
+    {
+        private static readonly JsonSerializerOptions Options = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+        };
+
+        private readonly HttpClient _http = new()
+        {
+            BaseAddress = new Uri("https://api.tenrai.org/v1/"),
+            Timeout = TimeSpan.FromSeconds(10)
+        };
+        public async Task<AnimeSearchResult> SearchAnimeAsync(string query, int page)
+        {
+            string url = $"anime?q={Uri.EscapeDataString(query)}&limit=25&page={page}&sfw";
+            AnimeSearchResponse? response =
+                await _http.GetFromJsonAsync<AnimeSearchResponse>(url, Options);
+            AnimeSearchResult result = new AnimeSearchResult(
+                response?.Pagination?.LastVisiblePage ?? 0,
+                response?.Pagination?.CurrentPage ?? 0,
+                response?.Data?.ConvertAll(dto => new AnimeModel(dto.MalId, dto.Episodes)
+                {
+                    Url = dto.Url,
+                    ImageUrl = dto.Images?.Jpg?.ImageUrl,
+                    ImageUrlSmall = dto.Images?.Jpg?.SmallImageUrl,
+                    Title = dto.Title,
+                    TitleEnglish = dto.TitleEnglish,
+                    TitleJapanese = dto.TitleJapanese,
+                    Type = dto.Type,
+                    Status = dto.Status,
+                    Duration = dto.Duration,
+                    Rating = dto.Rating,
+                    Score = dto.Score,
+                    ScoredBy = dto.ScoredBy,
+                    Synopsis = dto.Synopsis,
+                    Year = dto.Year,
+                    Season = dto.Season
+                }) ?? new List<AnimeModel>()
+            );
+            return result;
+        }
+    }
+}

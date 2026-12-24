@@ -10,9 +10,12 @@ namespace AniTrack.Models
             _mal_id = MalId;
             _episodes = Episodes;
         }
+
+        
         private ulong _mal_id;
         private string? _url;
         private string? _image_url;
+        private string? _image_url_small;
         private string? _title;
         private string? _title_english;
         private string? _title_japanese;
@@ -24,6 +27,9 @@ namespace AniTrack.Models
         private float? _score;
         private int? _scored_by;
         private string? _synopsis;
+        private int? _year;
+        private string? _season;
+        
 
         public ulong MalId { get => _mal_id; }
         public string? Url { get => _url; set => _url = value; }
@@ -39,7 +45,9 @@ namespace AniTrack.Models
         public float? Score { get => _score; set => _score = value; }
         public int? ScoredBy { get => _scored_by; set => _scored_by = value; }
         public string? Synopsis { get => _synopsis; set => _synopsis = value; }
-
+        public int? Year { get => _year; set => _year = value; }
+        public string? Season { get => _season; set => _season = value; }
+        public string? ImageUrlSmall { get => _image_url_small; set => _image_url_small = value; }
 
 
     }
