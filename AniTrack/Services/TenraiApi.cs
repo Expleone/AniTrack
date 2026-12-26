@@ -34,17 +34,17 @@ namespace AniTrack.Services
             {
                 if (ex.StatusCode == null)
                 {
-                    throw new AnimeApiException("No internet connection", ex);
+                    throw new AnimeApiException("No internet connection. Check it and try again.", ex);
                 }
-                throw new AnimeApiException($"HTTP error: {ex.StatusCode}", ex);
+                throw new AnimeApiException("The anime service has a problem right now. Try again in a few minutes.", ex);
             }
             catch (TaskCanceledException ex)
             {
-                throw new AnimeApiException("The library took too long to answer. Try again.", ex);
+                throw new AnimeApiException("The anime service took too long to answer. Try again.", ex);
             }
             catch (JsonException ex)
             {
-                throw new AnimeApiException("Failed to parse response", ex);
+                throw new AnimeApiException("The anime service sent an answer AniTrack can't read. Try again later.", ex);
             }
 
             AnimeSearchResult result = new AnimeSearchResult(
