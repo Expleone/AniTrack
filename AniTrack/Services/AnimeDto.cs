@@ -20,13 +20,20 @@ namespace AniTrack.Services
         public float? Score { get; set; }
         public int? ScoredBy { get; set; }
         public string? Synopsis { get; set; }
-        
-        
-        
-        
         public int? Year { get; set; }
         public string? Season { get; set; }
+        public int? Rank { get; set; }
+        public int? Popularity { get; set; }
+        public ulong? Members { get; set; }
+        public List<GenresDto>? Genres { get; set; }
 
-        
+    }
+
+    public class GenresDto
+    {
+        public int MalId { get; set; }
+        public string? Type { get; set; }
+        public string? Name { get; set; }
+        public string? Url { get; set; }
     }
 }

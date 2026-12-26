@@ -1,9 +1,10 @@
-﻿using System;
+﻿using AniTrack.Services;
+using AniTrack.Support;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text;
-using AniTrack.Services;
-using AniTrack.Support;
+using System.Windows.Controls;
 
 namespace AniTrack.ViewModels
 {
@@ -21,6 +22,7 @@ namespace AniTrack.ViewModels
         private int _totalPages = 1;
         private string _errorMessage = string.Empty;
         private string _lastQuery = string.Empty;
+        private SearchResultViewModel? _selectedSearchResult;
 
         private bool _NothingFound = false;
 
@@ -31,6 +33,7 @@ namespace AniTrack.ViewModels
             SearchCommand = new RelayCommand(_ => Search(SearchQuery, 1), _ => CanSearch());
             NextPageCommand = new RelayCommand(_ => Search(_lastQuery, CurrentPage + 1), _ => CanNextPage());
             PreviousPageCommand = new RelayCommand(_ => Search(_lastQuery, CurrentPage - 1), _ => CanPreviousPage());
+            _library.Items.CollectionChanged += (_, _) => OnPropertyChanged(nameof(Details));
         }
         public string SearchQuery
         {
@@ -70,12 +73,24 @@ namespace AniTrack.ViewModels
             get => _pageInfo;
             private set => SetProperty(ref _pageInfo, value);
         }
-        
+        public SearchResultViewModel? SelectedSearchResult
+        {
+            get => _selectedSearchResult;
+            set {
+                if (SetProperty(ref _selectedSearchResult, value))
+                    OnPropertyChanged(nameof(Details));
+
+            }
+        }
+
         public bool CanSearch() => !string.IsNullOrWhiteSpace(SearchQuery) && !IsSearching;
 
         public bool CanNextPage() => CurrentPage < TotalPages && !IsSearching ;
 
         public bool CanPreviousPage() => CurrentPage > 1 && !IsSearching;
+
+        public object? Details => _library.Items.FirstOrDefault(item => item.Anime.MalId == SelectedSearchResult?.Anime.MalId)
+            ?? (object?) SelectedSearchResult;
 
         public async void Search(string query, int page)
         {

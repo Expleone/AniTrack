@@ -1,10 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using AniTrack.Models;
-using System.Collections.ObjectModel;
+﻿using AniTrack.Models;
 using AniTrack.Services;
 using AniTrack.Support;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Windows.Controls;
 
 namespace AniTrack.ViewModels
 {
@@ -13,6 +14,8 @@ namespace AniTrack.ViewModels
         public ObservableCollection<LibraryEntryViewModel> Items { get; } = new ObservableCollection<LibraryEntryViewModel>();
         private readonly ILibraryStorage _storage;
         private bool _isLoading;
+        private LibraryEntryViewModel? _selectedEntry;
+        private IAnimeApi _animeApi;
         public bool IsLoading { get => _isLoading; private set => SetProperty(ref _isLoading, value); }
         private Task SaveAllAsync()
         {
@@ -31,9 +34,43 @@ namespace AniTrack.ViewModels
             }
             IsLoading = false;
         }
-        public LibraryViewModel( ILibraryStorage storage)
+        public LibraryViewModel( ILibraryStorage storage, IAnimeApi animeApi)
         {
             _storage = storage;
+            _animeApi = animeApi;
+        }
+
+        public LibraryEntryViewModel? SelectedEntry
+        {
+            get => _selectedEntry;
+            set {
+                if (SetProperty(ref _selectedEntry, value))
+                {
+                    OnPropertyChanged(nameof(Details));
+                    if (value != null)
+                    {
+                        _ = UpdateAnimeDetailsAsync(value);
+                    }
+                }
+                
+            }
+        }
+
+        public async Task UpdateAnimeDetailsAsync(LibraryEntryViewModel entryViewModel)
+        {
+            try
+            {
+                var response = await _animeApi.GetAnimeDetailsAsync(entryViewModel.Anime.MalId);
+                if (response != null)
+                {
+                    entryViewModel.UpdateAnimeDetails(response);
+                    await SaveAllAsync();
+                }
+            }
+            catch (Exception)
+            {
+                // Do nothing, just keep the old details if the API call fails
+            }
         }
         public async Task AddEntryAsync(AnimeModel anime)
         {
@@ -58,6 +95,6 @@ namespace AniTrack.ViewModels
                 throw;
             }
         }
-
+        public LibraryEntryViewModel? Details => SelectedEntry;
     }
 }

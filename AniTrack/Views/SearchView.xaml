@@ -29,7 +29,8 @@
                 <Button Grid.Column="1" Content="Search" Command="{Binding SearchCommand}" Margin="5" IsDefault="True"/>
             </Grid>
             <ListBox Grid.Row="1" ItemsSource="{Binding SearchResults}"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectedItem="{Binding SelectedSearchResult}">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel Orientation="Horizontal"/>

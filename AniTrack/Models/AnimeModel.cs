@@ -29,7 +29,12 @@ namespace AniTrack.Models
         private string? _synopsis;
         private int? _year;
         private string? _season;
-        
+        private int? rank;
+        private int? popularity;
+        private List<AnimeGenreModel>? genres;
+        private ulong? members;
+
+
 
         public ulong MalId { get => _mal_id; }
         public string? Url { get => _url; set => _url = value; }
@@ -48,7 +53,17 @@ namespace AniTrack.Models
         public int? Year { get => _year; set => _year = value; }
         public string? Season { get => _season; set => _season = value; }
         public string? ImageUrlSmall { get => _image_url_small; set => _image_url_small = value; }
+        public int? Rank { get => rank; set => rank = value; }
+        public int? Popularity { get => popularity; set => popularity = value; }
+        public ulong? Members { get => members; set => members = value; }
+        public List<AnimeGenreModel>? Genres { get => genres; set => genres = value; }  
 
-
+    }
+    public class AnimeGenreModel
+    {
+        public int MalId { get; set; }
+        public string? Type { get; set; }
+        public string? Name { get; set; }
+        public string? Url { get; set; }
     }
 }

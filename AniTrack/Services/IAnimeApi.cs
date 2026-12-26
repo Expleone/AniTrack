@@ -8,5 +8,6 @@ namespace AniTrack.Services
     public interface IAnimeApi
     {
         public Task<AnimeSearchResult> SearchAnimeAsync(string query, int page);
+        public Task<AnimeModel?> GetAnimeDetailsAsync(ulong malId);
     }
 }

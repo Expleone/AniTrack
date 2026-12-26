@@ -123,6 +123,18 @@ namespace AniTrack.ViewModels
 
         public bool CanMarkNext() => !(Watched >= _entry.Anime.Episodes);
 
+        public void UpdateAnimeDetails(AnimeModel anime)
+        {
+            if (anime.MalId != _entry.Anime.MalId)
+                throw new ArgumentException("Anime ID does not match the entry's anime ID.");
+            _entry.UpdateAnime(anime);
+            OnPropertyChanged(nameof(Anime));
+            OnPropertyChanged(nameof(ImageUrl));
+            OnPropertyChanged(nameof(Title));
+            OnPropertyChanged(nameof(WatchedDisplay));
+            OnPropertyChanged(nameof(ProgressBarMax));
+        }
+        
         public async void MarkNext()
         {
             if (CanMarkNext())
