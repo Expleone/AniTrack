@@ -1,0 +1,70 @@
+﻿<UserControl x:Class="AniTrack.Views.SearchResultView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:AniTrack.Views"
+             mc:Ignorable="d" 
+                                   d:DesignHeight="450" d:DesignWidth="340">
+    <Grid Background="White">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="{Binding Anime.Title}" FontSize="15" />
+            <StackPanel Orientation="Horizontal">
+                <Border Background="Gray">
+                    <Image  Source="{Binding Anime.ImageUrl}" Width="150" Stretch="Uniform" HorizontalAlignment="Left"/>
+                </Border>
+                <StackPanel Orientation="Vertical" Width="190">
+
+                    <TextBlock Text="MAL Score"/>
+                    <TextBlock Text="{Binding Anime.Score, TargetNullValue=N/A}"/>
+                    <TextBlock Text="Rank"/>
+                    <TextBlock Text="{Binding Anime.Rank, TargetNullValue=N/A}"/>
+                    <TextBlock Text="Popularity"/>
+                    <TextBlock Text="{Binding Anime.Popularity, TargetNullValue=N/A}"/>
+                    <TextBlock Text="Members"/>
+                    <TextBlock Text="{Binding Anime.Members, TargetNullValue=N/A}"/>
+                    <ItemsControl ItemsSource="{Binding Anime.Genres}" Margin="3">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#E0E0E0" 
+                                    CornerRadius="4" 
+                                    Padding="8,3" 
+                                    Margin="0,0,6,6">
+                                    <TextBlock Text="{Binding Name}" FontSize="12" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+            <Border Background="LightGray">
+                <StackPanel  Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Text="{Binding Anime.Type, TargetNullValue=N/A}"/>
+                    <TextBlock Text=" | "/>
+                    <TextBlock Text="{Binding Anime.Status, TargetNullValue=N/A}"/>
+                    <TextBlock Text=" | "/>
+                    <TextBlock Text="{Binding Anime.Episodes, TargetNullValue=?}"/>
+                    <TextBlock Text=" ep. | "/>
+                    <TextBlock Text="{Binding Anime.Duration, TargetNullValue=N/A}"/>
+                </StackPanel>
+            </Border>
+            <TextBlock Text="Synopsis:"/>
+            <TextBlock Text="{Binding Anime.Synopsis, TargetNullValue=N/A}" TextWrapping="Wrap" />
+
+        </StackPanel>
+        <DockPanel Grid.Row="1">
+            <Button Content="Add to Library" DockPanel.Dock="Left" Command="{Binding AddToLibraryCommand}"/>
+        </DockPanel>
+    </Grid>
+</UserControl>
+

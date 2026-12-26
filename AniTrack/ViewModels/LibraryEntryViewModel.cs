@@ -9,6 +9,7 @@ namespace AniTrack.ViewModels
         private readonly Func<Task> _save;
         private readonly LibraryViewModel _library;
         public RelayCommand MarkNextCommand{ get; }
+        public RelayCommand DeleteCommand { get;}
 
         public LibraryEntryViewModel(LibraryEntry entry, Func<Task> save, LibraryViewModel library)
         {
@@ -16,6 +17,7 @@ namespace AniTrack.ViewModels
             _save = save;
             _library = library;
             MarkNextCommand = new RelayCommand(_ => MarkNext(), _ => CanMarkNext());
+            DeleteCommand = new RelayCommand(_ => Delete());
 
         }
 
@@ -134,6 +136,7 @@ namespace AniTrack.ViewModels
             OnPropertyChanged(nameof(WatchedDisplay));
             OnPropertyChanged(nameof(ProgressBarMax));
         }
+
         
         public async void MarkNext()
         {
@@ -149,6 +152,19 @@ namespace AniTrack.ViewModels
                 {
                     //TODO: Handle the exception (e.g., log it, show a message to the user, etc.)  
                 }
+            }
+        }
+
+        public async void Delete()
+        {
+            _library.Items.Remove(this);
+            try
+            {
+                await _save();
+            }
+            catch (Exception)
+            {
+                //TODO: Handle the exception (e.g., log it, show a message to the user, etc.)  
             }
         }
     }
