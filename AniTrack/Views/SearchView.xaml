@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:AniTrack.Views"
+             xmlns:support="clr-namespace:AniTrack.Support"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.Resources>
@@ -11,6 +12,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="../Styles/SearchStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <support:WidthToColumnsConverter x:Key="WidthToColumns" />
         </ResourceDictionary>
     </UserControl.Resources>
     <Grid>
@@ -29,24 +31,30 @@
                 <Button Grid.Column="1" Content="Search" Command="{Binding SearchCommand}" Margin="5" IsDefault="True"/>
             </Grid>
             <ListBox Grid.Row="1" ItemsSource="{Binding SearchResults}"
+                     HorizontalContentAlignment="Stretch"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                      SelectedItem="{Binding SelectedSearchResult}">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <WrapPanel Orientation="Horizontal"/>
+                        <UniformGrid VerticalAlignment="Top"
+                                     Columns="{Binding ActualWidth,
+                                               RelativeSource={RelativeSource AncestorType=ListBox},
+                                               Converter={StaticResource WidthToColumns}}" />
                     </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Grid Width="140" ToolTip="{Binding Title}">
+                        <Grid ToolTip="{Binding Title}">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <Grid>
-                                <Border Background="Gray" Height="200" Grid.Row="0">
-                                    <Image Source="{Binding ImageUrl}" Height="200" Stretch="Uniform" />
-                                </Border>
+                                <Viewbox>
+                                    <Border Background="Gray" Height="200" Width="140">
+                                        <Image Source="{Binding ImageUrl}" Height="200" Stretch="Uniform" />
+                                    </Border>
+                                </Viewbox>
                                 <Button Content=" + " Width="28" Height="28" Margin="4"
                                         Command="{Binding AddToLibraryCommand}"
                                         HorizontalAlignment="Right" VerticalAlignment="Top"
