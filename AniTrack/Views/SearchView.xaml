@@ -87,7 +87,9 @@
                    Padding="10"/>
         <TextBlock Style="{StaticResource ErrorMessageStyle}"
                    HorizontalAlignment="Center"
-                   VerticalAlignment="Center" />
+                   VerticalAlignment="Center"
+                   Background="White"
+                   Padding="10"/>
         <TextBlock Style="{StaticResource NothingFoundStyle}"
            Text="Nothing found"
            HorizontalAlignment="Center"

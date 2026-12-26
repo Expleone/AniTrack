@@ -57,13 +57,23 @@ namespace AniTrack.ViewModels
         }
 
 
-        public bool CanAddToLibrary() => true;
+
+        public bool CanAddToLibrary() {
+            return !_library.Items.Any(item => item.Anime.MalId == _anime.MalId);
+        }
 
         public async void AddToLibrary()
         {
             if (CanAddToLibrary())
             {
-                _library.AddEntry(_anime);
+                try
+                {
+                    await _library.AddEntryAsync(_anime);
+                }
+                catch (Exception)
+                {
+                    // Handle the exception, e.g., log it or show an error message
+                }
             }
         }
 

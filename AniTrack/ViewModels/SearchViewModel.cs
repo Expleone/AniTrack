@@ -81,11 +81,12 @@ namespace AniTrack.ViewModels
         {
             ErrorMessage = string.Empty;
             IsSearching = true;
-            SearchResults.Clear();
+            
             try
             {
                 NothingFound = false;
                 var response = await _animeApi.SearchAnimeAsync(query, page);
+                SearchResults.Clear();
                 foreach (var anime in response.Results)
                 {
                     SearchResults.Add(new SearchResultViewModel(anime, _library));

@@ -35,7 +35,7 @@ namespace AniTrack.ViewModels
         {
             _storage = storage;
         }
-        public void AddEntry(AnimeModel anime)
+        public async Task AddEntryAsync(AnimeModel anime)
         {
             var entry = new LibraryEntry(anime, WatchStatus.PlanToWatch)
             {
@@ -48,7 +48,15 @@ namespace AniTrack.ViewModels
             };
             var entryViewModel = new LibraryEntryViewModel(entry, SaveAllAsync, this);
             Items.Add(entryViewModel);
-            SaveAllAsync();
+            try
+            {
+                await SaveAllAsync();
+            }
+            catch
+            {
+                Items.Remove(entryViewModel);
+                throw;
+            }
         }
 
     }
