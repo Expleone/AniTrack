@@ -21,6 +21,7 @@ namespace AniTrack.ViewModels
         private int _totalPages = 1;
         private string _errorMessage = string.Empty;
         private string _lastQuery = string.Empty;
+
         private bool _NothingFound = false;
 
         public SearchViewModel(IAnimeApi animeApi, LibraryViewModel library)
@@ -69,7 +70,7 @@ namespace AniTrack.ViewModels
             get => _pageInfo;
             private set => SetProperty(ref _pageInfo, value);
         }
-
+        
         public bool CanSearch() => !string.IsNullOrWhiteSpace(SearchQuery) && !IsSearching;
 
         public bool CanNextPage() => CurrentPage < TotalPages && !IsSearching ;
@@ -80,12 +81,11 @@ namespace AniTrack.ViewModels
         {
             ErrorMessage = string.Empty;
             IsSearching = true;
-            
+            SearchResults.Clear();
             try
             {
                 NothingFound = false;
                 var response = await _animeApi.SearchAnimeAsync(query, page);
-                SearchResults.Clear();
                 foreach (var anime in response.Results)
                 {
                     SearchResults.Add(new SearchResultViewModel(anime, _library));

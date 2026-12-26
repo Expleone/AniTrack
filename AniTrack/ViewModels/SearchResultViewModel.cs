@@ -18,7 +18,7 @@ namespace AniTrack.ViewModels
             _anime = anime;
             _library = library;
             AddToLibraryCommand = new RelayCommand(_ => AddToLibrary(), _ => CanAddToLibrary());
-
+            Info = $"{Type} • {Episodes} ep • {Year}";
         }
 
         public AnimeModel Anime { get => _anime; }
@@ -47,6 +47,13 @@ namespace AniTrack.ViewModels
         public string Year
         {
             get => _anime.Year?.ToString() ?? "N/A";
+        }
+
+        private string _info = string.Empty;
+        public string Info
+        {
+            get => _info;
+            private set => SetProperty(ref _info, value);
         }
 
 
