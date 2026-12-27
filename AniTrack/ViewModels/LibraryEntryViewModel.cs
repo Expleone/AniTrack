@@ -139,6 +139,22 @@ namespace AniTrack.ViewModels
             OnPropertyChanged(nameof(Title));
             OnPropertyChanged(nameof(WatchedDisplay));
             OnPropertyChanged(nameof(ProgressBarMax));
+            OnPropertyChanged(nameof(EpisodeCount));
+        }
+
+        public int EpisodeCount => Anime.Episodes ?? _entry.EpisodesInfo.LastEpisodeNumber ?? 0;
+
+        public HashSet<int> FillerEpisodes => _entry.EpisodesInfo.FillerEpisodes ?? new HashSet<int>();
+        public HashSet<int> RecapEpisodes => _entry.EpisodesInfo.RecapEpisodes ?? new HashSet<int>();
+        public HashSet<int> SkippedEpisodes => _entry.EpisodesInfo.SkippedEpisodes ?? new HashSet<int>();
+
+        public void UpdateEpisodesInfo(EpisodesModel episodesInfo)
+        {
+            _entry.EpisodesInfo = episodesInfo;
+            OnPropertyChanged(nameof(EpisodeCount));
+            OnPropertyChanged(nameof(FillerEpisodes));
+            OnPropertyChanged(nameof(RecapEpisodes));
+            OnPropertyChanged(nameof(SkippedEpisodes));
         }
 
 

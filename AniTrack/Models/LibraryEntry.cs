@@ -10,6 +10,7 @@ namespace AniTrack.Models
         {
             _anime = anime;
             Status = status;
+            EpisodesInfo = new EpisodesModel(null, new HashSet<int>(), new HashSet<int>(), new HashSet<int>());
         }
 
         private AnimeModel _anime;
@@ -20,6 +21,8 @@ namespace AniTrack.Models
         private DateTime? _start_date;
         private DateTime? _end_date;
         private DateTime? _last_watched;
+
+        public EpisodesModel EpisodesInfo { get; set; }
 
         public WatchStatus Status { get => _status; set => _status = value; }
         public AnimeModel Anime { get => _anime;}

@@ -66,12 +66,19 @@ namespace AniTrack.ViewModels
             try
             {
                 var response = await _animeApi.GetAnimeDetailsAsync(entryViewModel.Anime.MalId);
+                int? lastEpisodeNumber = await _animeApi.GetLastEpisodeNumberAsync(entryViewModel.Anime.MalId);
+                var fillerEpisodes = await _animeApi.GetFillerEpisodesAsync(entryViewModel.Anime.MalId);
+                var recapEpisodes = await _animeApi.GetRecapEpisodesAsync(entryViewModel.Anime.MalId);
                 if (response != null)
                 {
                     entryViewModel.UpdateAnimeDetails(response);
+                    var episodeInfo = new EpisodesModel(lastEpisodeNumber, fillerEpisodes, recapEpisodes, entryViewModel.SkippedEpisodes);
+                    entryViewModel.UpdateEpisodesInfo(episodeInfo);
                     await SaveAllAsync();
                     entryViewModel.UpdatedThisSession = true;
                 }
+                
+                
             }
             catch (Exception)
             {
