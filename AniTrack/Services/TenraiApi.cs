@@ -19,13 +19,16 @@ namespace AniTrack.Services
             BaseAddress = new Uri("https://api.tenrai.org/v1/"),
             Timeout = TimeSpan.FromSeconds(10)
         };
-        public async Task<AnimeSearchResult> SearchAnimeAsync(string query, int page)
+
+        private readonly SemaphoreSlim _gate = new(1, 1); 
+
+        private async Task<T?> GetAsync<T>(string url)
         {
-            string url = $"anime?q={Uri.EscapeDataString(query)}&limit=25&page={page}&sfw";
-            AnimeSearchResponse? response;
-            try{
-                    response = await _http.GetFromJsonAsync<AnimeSearchResponse>(url, Options);
-            }
+            await _gate.WaitAsync();
+            try
+            {
+                return await _http.GetFromJsonAsync<T>(url, Options);
+            } 
             catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
             {
                 throw new AnimeApiException("Too many requests. Please try again later.", ex);
@@ -46,6 +49,20 @@ namespace AniTrack.Services
             {
                 throw new AnimeApiException("The anime service sent an answer AniTrack can't read. Try again later.", ex);
             }
+            finally
+            {
+                await Task.Delay(300);   // pause before the next request
+                _gate.Release();
+            }
+        }
+
+
+        public async Task<AnimeSearchResult> SearchAnimeAsync(string query, int page)
+        {
+            string url = $"anime?q={Uri.EscapeDataString(query)}&limit=25&page={page}&sfw";
+            AnimeSearchResponse? response;
+            response = await GetAsync<AnimeSearchResponse>(url);
+
 
             AnimeSearchResult result = new AnimeSearchResult(
                 response?.Pagination?.LastVisiblePage ?? 0,
@@ -86,31 +103,8 @@ namespace AniTrack.Services
         {
             string url = $"anime/{malId}";
             AnimeDetailsResponse? response;
-            try
-            {
-                response = await _http.GetFromJsonAsync<AnimeDetailsResponse>(url, Options);
-            }
-            catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
-            {
-                throw new AnimeApiException("Too many requests. Please try again later.", ex);
-            }
-            catch (HttpRequestException ex)
-            {
-                if (ex.StatusCode == null)
-                {
-                    throw new AnimeApiException("No internet connection. Check it and try again.", ex);
-                }
-                throw new AnimeApiException("The anime service has a problem right now. Try again in a few minutes.", ex);
-            }
-            catch (TaskCanceledException ex)
-            {
-                throw new AnimeApiException("The anime service took too long to answer. Try again.", ex);
-            }
-            catch (JsonException ex)
-            {
-                throw new AnimeApiException("The anime service sent an answer AniTrack can't read. Try again later.", ex);
-            }
-            
+            response = await GetAsync<AnimeDetailsResponse>(url);
+
             AnimeDto? dto = response?.Data;
             if (dto == null)
             {
@@ -146,34 +140,12 @@ namespace AniTrack.Services
             };
         }
 
-        public async Task<EpisodePage> GetEpisodesAsync(ulong malId, int page)
+        public async Task<EpisodePage> GetEpisodesAsync(ulong malId, int page, string? filter)
         {
-            string url = $"anime/{malId}/episodes?page={page}";
+            if (filter == null) filter = string.Empty;
+            string url = $"anime/{malId}/episodes?page={page}&{filter}";
             EpisodePageResponse? response;
-            try
-            {
-                response = await _http.GetFromJsonAsync<EpisodePageResponse>(url, Options);
-            }
-            catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
-            {
-                throw new AnimeApiException("Too many requests. Please try again later.", ex);
-            }
-            catch (HttpRequestException ex)
-            {
-                if (ex.StatusCode == null)
-                {
-                    throw new AnimeApiException("No internet connection. Check it and try again.", ex);
-                }
-                throw new AnimeApiException("The anime service has a problem right now. Try again in a few minutes.", ex);
-            }
-            catch (TaskCanceledException ex)
-            {
-                throw new AnimeApiException("The anime service took too long to answer. Try again.", ex);
-            }
-            catch (JsonException ex)
-            {
-                throw new AnimeApiException("The anime service sent an answer AniTrack can't read. Try again later.", ex);
-            }
+            response = await GetAsync<EpisodePageResponse>(url);
             return new EpisodePage(
                 response?.Pagination?.LastVisiblePage ?? 0,
                 page,
@@ -186,5 +158,56 @@ namespace AniTrack.Services
                 }) ?? new List<EpisodeModel>()
             );
         }
+
+        public async Task<int?> GetLastEpisodeNumberAsync(ulong malId)
+        {
+            EpisodePage lastPage = await GetEpisodesAsync(malId, 1, "sort=desc");
+            if (lastPage.Episodes.Count == 0)
+            {
+                return null;
+            }
+            return lastPage.Episodes[0].EpisodeNumber;
+        }
+
+        public async Task<HashSet<int>> GetFillerEpisodesAsync(ulong malId)
+        {
+            HashSet<int> fillerEpisodes = new HashSet<int>();
+            int page = 1;
+            while (true)
+            {
+                EpisodePage episodePage = await GetEpisodesAsync(malId, page, "filler=true");
+                foreach (var episode in episodePage.Episodes)
+                {
+                    fillerEpisodes.Add(episode.EpisodeNumber);
+                }
+                if (page >= episodePage.NumberOfPages)
+                {
+                    break;
+                }
+                page++;
+            }
+            return fillerEpisodes;
+        }
+        public async Task<HashSet<int>> GetRecapEpisodesAsync(ulong malId)
+        {
+            HashSet<int> recapEpisodes = new HashSet<int>();
+            int page = 1;
+            while (true)
+            {
+                EpisodePage episodePage = await GetEpisodesAsync(malId, page, "recap=true");
+                foreach (var episode in episodePage.Episodes)
+                {
+                    recapEpisodes.Add(episode.EpisodeNumber);
+                }
+                if (page >= episodePage.NumberOfPages)
+                {
+                    break;
+                }
+                page++;
+
+            }
+            return recapEpisodes;
+        }
     }
+    
 }
