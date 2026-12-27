@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Windows.Controls;
 
 namespace AniTrack.ViewModels
 {
@@ -15,7 +14,8 @@ namespace AniTrack.ViewModels
         private readonly ILibraryStorage _storage;
         private bool _isLoading;
         private LibraryEntryViewModel? _selectedEntry;
-        private IAnimeApi _animeApi;
+        private readonly IAnimeApi _animeApi;
+        private readonly IDialogService _dialogService;
         public bool IsLoading { get => _isLoading; private set => SetProperty(ref _isLoading, value); }
         private Task SaveAllAsync()
         {
@@ -34,10 +34,11 @@ namespace AniTrack.ViewModels
             }
             IsLoading = false;
         }
-        public LibraryViewModel( ILibraryStorage storage, IAnimeApi animeApi)
+        public LibraryViewModel( ILibraryStorage storage, IAnimeApi animeApi, IDialogService dialogService)
         {
             _storage = storage;
             _animeApi = animeApi;
+            _dialogService = dialogService;
         }
 
         public LibraryEntryViewModel? SelectedEntry
@@ -96,5 +97,27 @@ namespace AniTrack.ViewModels
             }
         }
         public LibraryEntryViewModel? Details => SelectedEntry;
+
+
+        public async Task RemoveEntryAsync(LibraryEntryViewModel entryViewModel)
+        {
+            if (_dialogService.Confirm($"Remove '{entryViewModel.Title}' from your library?\nYour progress will be lost.", "Confirm Removal"))
+            {
+                var entryPosition = Items.IndexOf(entryViewModel);
+                Items.Remove(entryViewModel);
+                try
+                {
+                    await SaveAllAsync();
+                    if (SelectedEntry == entryViewModel)
+                        SelectedEntry = null;
+                }
+                catch
+                {
+                    Items.Insert(entryPosition, entryViewModel);
+                    throw;
+                }
+            }
+        }
     }
+
 }
