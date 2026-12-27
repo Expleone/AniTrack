@@ -3,19 +3,24 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:controls="clr-namespace:AniTrack.Controls"
              xmlns:local="clr-namespace:AniTrack.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="340">
     <Grid Background="White">
         <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
+            <RowDefinition Height="3*" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <ScrollViewer Grid.Row="0">
             <local:AnimeInfoView/>
         </ScrollViewer>
 
-        <DockPanel Grid.Row="1">
+        <ScrollViewer Grid.Row="1" MaxHeight="150">
+            <controls:EpisodeTracker EpisodeCount="{Binding EpisodeCount}"/>
+        </ScrollViewer>
+        <DockPanel Grid.Row="2">
             <Button Content="Remove from List" DockPanel.Dock="Left" Command="{Binding DeleteCommand}"/>
         </DockPanel>
     </Grid>
