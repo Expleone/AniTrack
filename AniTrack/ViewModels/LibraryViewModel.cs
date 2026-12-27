@@ -59,6 +59,10 @@ namespace AniTrack.ViewModels
 
         public async Task UpdateAnimeDetailsAsync(LibraryEntryViewModel entryViewModel)
         {
+            if (entryViewModel.UpdatedThisSession)
+            {
+                return;
+            }
             try
             {
                 var response = await _animeApi.GetAnimeDetailsAsync(entryViewModel.Anime.MalId);
@@ -66,6 +70,7 @@ namespace AniTrack.ViewModels
                 {
                     entryViewModel.UpdateAnimeDetails(response);
                     await SaveAllAsync();
+                    entryViewModel.UpdatedThisSession = true;
                 }
             }
             catch (Exception)

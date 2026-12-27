@@ -18,9 +18,11 @@ namespace AniTrack.ViewModels
             _library = library;
             MarkNextCommand = new RelayCommand(_ => MarkNext(), _ => CanMarkNext());
             DeleteCommand = new RelayCommand(_ => Delete());
-
+            
+            UpdatedThisSession = false;
         }
 
+        public bool UpdatedThisSession { get; set; }
         public LibraryEntry Entry { get => _entry; }
         public AnimeModel Anime { get => _entry.Anime; }
         public WatchStatus Status
