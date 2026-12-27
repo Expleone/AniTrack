@@ -1,6 +1,10 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="clr-namespace:AniTrack.Controls">
+                    xmlns:controls="clr-namespace:AniTrack.Controls"
+                    xmlns:support="clr-namespace:AniTrack.Support">
+
+    <support:EpisodeToColorConverter x:Key="EpisodeToColorConverter" />
+
     <Style TargetType="controls:EpisodeTracker">
         <Setter Property="Template">
             <Setter.Value>
@@ -13,7 +17,26 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Content="{Binding}" Width="32" Height="28" Margin="1"  />
+                                <Button Content="{Binding}"
+                                        Width="32"
+                                        Height="28"
+                                        Margin="1"
+                                        Command="{Binding EpisodeCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:EpisodeTracker}}}"
+                                        CommandParameter="{Binding}">
+                                    <Button.Background>
+                                        <MultiBinding Converter="{StaticResource EpisodeToColorConverter}">
+                                            <Binding />
+                                            <Binding Path="Watched"
+                                                     RelativeSource="{RelativeSource AncestorType={x:Type controls:EpisodeTracker}}" />
+                                            <Binding Path="FillerEpisodes"
+                                                     RelativeSource="{RelativeSource AncestorType={x:Type controls:EpisodeTracker}}" />
+                                            <Binding Path="RecapEpisodes"
+                                                     RelativeSource="{RelativeSource AncestorType={x:Type controls:EpisodeTracker}}" />
+                                            <Binding Path="SkippedEpisodes"
+                                                     RelativeSource="{RelativeSource AncestorType={x:Type controls:EpisodeTracker}}" />
+                                        </MultiBinding>
+                                    </Button.Background>
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

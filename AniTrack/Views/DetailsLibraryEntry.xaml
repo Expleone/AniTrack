@@ -18,7 +18,12 @@
         </ScrollViewer>
 
         <ScrollViewer Grid.Row="1" MaxHeight="150">
-            <controls:EpisodeTracker EpisodeCount="{Binding EpisodeCount}"/>
+            <controls:EpisodeTracker EpisodeCount="{Binding EpisodeCount}" 
+                                     Watched="{Binding Watched}"
+                                     SkippedEpisodes="{Binding SkippedEpisodes}"
+                                     FillerEpisodes="{Binding FillerEpisodes}"
+                                     RecapEpisodes="{Binding RecapEpisodes}"
+                                     EpisodeCommand="{Binding MarkWatchedCommand}"/>
         </ScrollViewer>
         <DockPanel Grid.Row="2">
             <Button Content="Remove from List" DockPanel.Dock="Left" Command="{Binding DeleteCommand}"/>

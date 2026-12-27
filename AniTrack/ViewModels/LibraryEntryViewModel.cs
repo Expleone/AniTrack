@@ -9,6 +9,7 @@ namespace AniTrack.ViewModels
         private readonly Func<Task> _save;
         private readonly LibraryViewModel _library;
         public RelayCommand MarkNextCommand { get; }
+        public RelayCommand MarkWatchedCommand { get; }
         public RelayCommand DeleteCommand { get; }
 
         public LibraryEntryViewModel(LibraryEntry entry, Func<Task> save, LibraryViewModel library)
@@ -18,7 +19,14 @@ namespace AniTrack.ViewModels
             _library = library;
             MarkNextCommand = new RelayCommand(_ => MarkNext(), _ => CanMarkNext());
             DeleteCommand = new RelayCommand(_ => Delete());
-            
+            MarkWatchedCommand = new RelayCommand(param =>
+            {
+                if (param is int episodeNumber)
+                {
+                    MarkWatched(episodeNumber);
+                }
+            }, param => param is int episodeNumber && episodeNumber >= 0 && episodeNumber <= EpisodeCount);
+
             UpdatedThisSession = false;
         }
 
@@ -172,6 +180,23 @@ namespace AniTrack.ViewModels
                 {
                     //TODO: Handle the exception (e.g., log it, show a message to the user, etc.)  
                 }
+            }
+        }
+        public async void MarkWatched(int episodeNumber)
+        {
+            if (episodeNumber < 0 || episodeNumber > EpisodeCount)
+            {
+                throw new ArgumentOutOfRangeException(nameof(episodeNumber), "Episode number is out of range.");
+            }
+            Watched = episodeNumber;
+            LastWatched = DateTime.Now;
+            try
+            {
+                await _save();
+            }
+            catch (Exception)
+            {
+                //TODO: Handle the exception (e.g., log it, show a message to the user, etc.)
             }
         }
 
