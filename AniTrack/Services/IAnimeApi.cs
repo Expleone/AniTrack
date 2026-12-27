@@ -9,5 +9,7 @@ namespace AniTrack.Services
     {
         public Task<AnimeSearchResult> SearchAnimeAsync(string query, int page);
         public Task<AnimeModel?> GetAnimeDetailsAsync(ulong malId);
+
+        public Task<EpisodePage> GetEpisodesAsync(ulong malId, int page);
     }
 }

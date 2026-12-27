@@ -145,5 +145,46 @@ namespace AniTrack.Services
                 }) ?? new List<AnimeGenreModel>()
             };
         }
+
+        public async Task<EpisodePage> GetEpisodesAsync(ulong malId, int page)
+        {
+            string url = $"anime/{malId}/episodes?page={page}";
+            EpisodePageResponse? response;
+            try
+            {
+                response = await _http.GetFromJsonAsync<EpisodePageResponse>(url, Options);
+            }
+            catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+            {
+                throw new AnimeApiException("Too many requests. Please try again later.", ex);
+            }
+            catch (HttpRequestException ex)
+            {
+                if (ex.StatusCode == null)
+                {
+                    throw new AnimeApiException("No internet connection. Check it and try again.", ex);
+                }
+                throw new AnimeApiException("The anime service has a problem right now. Try again in a few minutes.", ex);
+            }
+            catch (TaskCanceledException ex)
+            {
+                throw new AnimeApiException("The anime service took too long to answer. Try again.", ex);
+            }
+            catch (JsonException ex)
+            {
+                throw new AnimeApiException("The anime service sent an answer AniTrack can't read. Try again later.", ex);
+            }
+            return new EpisodePage(
+                response?.Pagination?.LastVisiblePage ?? 0,
+                page,
+                response?.Data?.ConvertAll(dto => new EpisodeModel
+                {
+                    EpisodeNumber = dto.MalId,
+                    Title = dto.Title,
+                    IsFiller = dto.Filler,
+                    IsRecap = dto.Recap
+                }) ?? new List<EpisodeModel>()
+            );
+        }
     }
 }
