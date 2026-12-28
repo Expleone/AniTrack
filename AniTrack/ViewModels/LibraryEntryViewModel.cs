@@ -54,6 +54,22 @@ namespace AniTrack.ViewModels
             {
                 if (_entry.Status != value)
                 {
+                    if (value == WatchStatus.Completed)
+                    {
+                        EndDate = DateTime.Now;
+                        if (StartDate == null)
+                        {
+                            StartDate = DateTime.Now;
+                        }
+                    }
+                    if (value == WatchStatus.Watching && StartDate == null)
+                    {
+                        StartDate = DateTime.Now;
+                    }
+                    if (_entry.Status == WatchStatus.Completed && value != WatchStatus.Completed)
+                    {
+                        EndDate = null;
+                    }
                     _entry.Status = value;
                     OnPropertyChanged(nameof(Status));
                 }
@@ -115,6 +131,7 @@ namespace AniTrack.ViewModels
                 if (_entry.LastWatched != value)
                 {
                     _entry.LastWatched = value;
+
                     OnPropertyChanged(nameof(LastWatched));
                 }
             }
@@ -132,6 +149,29 @@ namespace AniTrack.ViewModels
             {
                 if (_entry.Watched != value)
                 {
+                    if (value == _entry.Anime.Episodes)
+                        {
+                            Status = WatchStatus.Completed;
+                        }
+                    else if (value > _entry.Watched)
+                    {
+                        if (StartDate == null)
+                        {
+                            StartDate = DateTime.Now;
+                        }
+
+                        if (Status == WatchStatus.OnHold || Status == WatchStatus.Dropped || Status == WatchStatus.PlanToWatch)
+                        {
+                            Status = WatchStatus.Watching;
+                        }
+                        
+
+                    }
+                    else if (value < _entry.Watched && Status == WatchStatus.Completed)
+                    {
+                        Status = WatchStatus.Watching;
+                    }
+
                     _entry.Watched = value;
                     OnPropertyChanged(nameof(Watched));
                     OnPropertyChanged(nameof(WatchedDisplay));
@@ -237,6 +277,10 @@ namespace AniTrack.ViewModels
             }
             var episodesInfoCopy= _entry.EpisodesInfo;
             var watchedCopy = Watched;
+            var lastWatchedCopy = LastWatched;
+            var startDateCopy = StartDate;
+            var endDateCopy = EndDate;
+            var statusCopy = Status;
             Watched = episodeNumber;
             if (skippedEpisodes != null)
             {
@@ -244,7 +288,10 @@ namespace AniTrack.ViewModels
                 UpdateEpisodesInfo(newEpisodesInfo);
             }
             
-            LastWatched = DateTime.Now;
+            if (episodeNumber > watchedCopy && (!skippedEpisodes?.Contains(episodeNumber) ?? true))
+            {
+                LastWatched = DateTime.Now;
+            }
             try
             {
                 await _save();
@@ -254,6 +301,11 @@ namespace AniTrack.ViewModels
 
                 //TODO: Handle the exception (e.g., log it, show a message to the user, etc.)
                 Watched = watchedCopy;
+                Status = statusCopy;
+                LastWatched = lastWatchedCopy;
+                StartDate = startDateCopy;
+                EndDate = endDateCopy;
+                
                 if (skippedEpisodes != null)
                 {
                     UpdateEpisodesInfo(episodesInfoCopy);
