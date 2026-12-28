@@ -36,6 +36,7 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <Viewbox Grid.Row="0">
                             <Border Background="Gray" Height="200" Width="140">
@@ -43,15 +44,15 @@
                             </Border>
                         </Viewbox>
                         <TextBlock Text="{Binding Title}" Grid.Row="1" TextTrimming="CharacterEllipsis" />
-                        <Grid Grid.Row="2">
+                        <ProgressBar Value="{Binding Watched, Mode=OneWay}" Maximum="{Binding ProgressBarMax}" Grid.Row="2" Height="8"/>
+                        <Grid Grid.Row="3">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <ProgressBar Value="{Binding Watched, Mode=OneWay}" Maximum="{Binding ProgressBarMax}" Grid.Column="0" />
-                            <TextBlock Text="{Binding WatchedDisplay}" Grid.Column="1" />
-                            <Button Content="Mark Next" Grid.Column="2" Command="{Binding MarkNextCommand}" />
+                            
+                            <TextBlock Text="{Binding WatchedDisplay}" Grid.Column="0" HorizontalAlignment="Center"/>
+                            <Button Content="Mark Next" Grid.Column="1" Command="{Binding MarkNextCommand}" />
 
                         </Grid>
                     </Grid>
