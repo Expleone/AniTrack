@@ -14,7 +14,7 @@ namespace AniTrack.ViewModels
         public RelayCommand SkipNextCommand { get; }
         public RelayCommand UnmarkPreviousCommand { get; }
         public RelayCommand SkipEpisodeCommand { get; }
-
+        public static WatchStatus[] StatusOptions { get; } = Enum.GetValues<WatchStatus>();
         public LibraryEntryViewModel(LibraryEntry entry, Func<Task> save, LibraryViewModel library)
         {
             _entry = entry;
@@ -72,7 +72,37 @@ namespace AniTrack.ViewModels
                     }
                     _entry.Status = value;
                     OnPropertyChanged(nameof(Status));
+                    OnPropertyChanged(nameof(ChosenStatus));
                 }
+            }
+        }
+        public WatchStatus ChosenStatus
+        {
+            get => Status;
+            set
+            {
+                if (Status != value)
+                {
+                    ChangeStatus(value);
+
+                }
+            }
+        }
+        private async void ChangeStatus(WatchStatus newStatus)
+        {
+            var previousStatus = Status;
+            var previousEndDate = EndDate;
+            var previousStartDate = StartDate;
+            Status = newStatus;
+            try
+            {
+                await _save();
+            }
+            catch (Exception)
+            {
+                Status = previousStatus;
+                EndDate = previousEndDate;
+                StartDate = previousStartDate;
             }
         }
         public int Score
