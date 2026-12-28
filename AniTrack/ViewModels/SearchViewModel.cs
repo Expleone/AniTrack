@@ -32,7 +32,7 @@ namespace AniTrack.ViewModels
             SearchCommand = new RelayCommand(_ => Search(SearchQuery, 1), _ => CanSearch());
             NextPageCommand = new RelayCommand(_ => Search(_lastQuery, CurrentPage + 1), _ => CanNextPage());
             PreviousPageCommand = new RelayCommand(_ => Search(_lastQuery, CurrentPage - 1), _ => CanPreviousPage());
-            _library.Items.CollectionChanged += (_, _) => OnPropertyChanged(nameof(Details));
+            _library.Items.CollectionChanged += (_, _) => PreviewChanged();
         }
         public string SearchQuery
         {
@@ -77,7 +77,7 @@ namespace AniTrack.ViewModels
             get => _selectedSearchResult;
             set {
                 if (SetProperty(ref _selectedSearchResult, value))
-                    OnPropertyChanged(nameof(Details));
+                    PreviewChanged();
 
             }
         }
@@ -121,6 +121,14 @@ namespace AniTrack.ViewModels
                 SearchCommand.RaiseCanExecuteChanged();
                 NextPageCommand.RaiseCanExecuteChanged();
                 PreviousPageCommand.RaiseCanExecuteChanged();
+            }
+        }
+        public async void PreviewChanged()
+        {
+            OnPropertyChanged(nameof(Details));
+            if (Details is LibraryEntryViewModel libraryEntry)
+            {
+                await _library.UpdateAnimeDetailsAsync(libraryEntry);
             }
         }
     }
