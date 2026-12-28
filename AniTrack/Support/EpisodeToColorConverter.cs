@@ -12,7 +12,7 @@ namespace AniTrack.Support
         private static readonly Brush NotWatchedBrush = CreateFrozenBrush(0xE0, 0xE0, 0xE0); // Light gray
         private static readonly Brush WatchedBrush = CreateFrozenBrush(0x4C, 0xAF, 0x50); // Green
         private static readonly Brush FillerBrush = CreateFrozenBrush(0xFF, 0x98, 0x00); // Orange
-        private static readonly Brush RecapBrush = CreateFrozenBrush(0x9C, 0x27, 0xB0); // Purple
+        private static readonly Brush RecapBrush = CreateFrozenBrush(0xBA, 0x68, 0xC8); // Purple
         private static readonly Brush SkippedBrush = CreateFrozenBrush(0x60, 0x7D, 0x8B); // Slate / muted blue-gray
 
         private static Brush CreateFrozenBrush(byte r, byte g, byte b)

@@ -21,6 +21,7 @@
                                         Width="32"
                                         Height="28"
                                         Margin="1"
+                                        Padding="0"
                                         Command="{Binding EpisodeCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:EpisodeTracker}}}"
                                         CommandParameter="{Binding}">
                                     <Button.Background>
