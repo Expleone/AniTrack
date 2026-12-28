@@ -45,11 +45,13 @@ namespace AniTrack.ViewModels
         {
             get => _selectedEntry;
             set {
+                _selectedEntry?.NeedsToBeScored = false;
                 if (SetProperty(ref _selectedEntry, value))
                 {
                     OnPropertyChanged(nameof(Details));
                     if (value != null)
                     {
+                       
                         _ = UpdateAnimeDetailsAsync(value);
                     }
                 }
@@ -59,6 +61,7 @@ namespace AniTrack.ViewModels
 
         public async Task UpdateAnimeDetailsAsync(LibraryEntryViewModel entryViewModel)
         {
+            
             if (entryViewModel.UpdatedThisSession)
             {
                 return;

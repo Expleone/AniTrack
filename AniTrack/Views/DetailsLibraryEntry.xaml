@@ -10,6 +10,8 @@
              d:DesignHeight="450" d:DesignWidth="340">
     <UserControl.Resources>
         <support:StatusEnumToStringConverter x:Key="StatusConverter"/>
+        <support:ScoreToStringConverter x:Key="ScoreConverter"/>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
     </UserControl.Resources>
     
     <Grid Background="White">
@@ -37,13 +39,19 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <ComboBox ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding ChosenStatus}">
+            <ComboBox ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding ChosenStatus}" Margin="2">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding Converter={StaticResource StatusConverter}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <ComboBox Grid.Column="1" ItemsSource="{Binding ScoreOptions}" SelectedItem="{Binding ChosenScore}" Margin="2">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Converter={StaticResource ScoreConverter}}" />
                     </DataTemplate>
                 </ComboBox.ItemTemplate>
             </ComboBox>
@@ -63,7 +71,8 @@
                     Margin="2"
                     VerticalAlignment="Center" 
                     HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding DeleteCommand}"/>
-            <Button Grid.Column="2"
+            <TextBlock Grid.Column="1" Text="Finished! How would you rate it?" Margin="2" VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="Bold" Visibility="{Binding NeedsToBeScored, Converter={StaticResource BoolToVisibility}}"/>
+                <Button Grid.Column="2"
                     FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                     Content="&#xE738;"
                     FontSize="20"

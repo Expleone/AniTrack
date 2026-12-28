@@ -15,6 +15,13 @@ namespace AniTrack.ViewModels
         public RelayCommand UnmarkPreviousCommand { get; }
         public RelayCommand SkipEpisodeCommand { get; }
         public static WatchStatus[] StatusOptions { get; } = Enum.GetValues<WatchStatus>();
+        public static IEnumerable<int> ScoreOptions { get; } = Enumerable.Range(0, 11);
+        public bool _needsToBeScored;
+        public bool NeedsToBeScored
+        {
+            get => _needsToBeScored;
+            set => SetProperty(ref _needsToBeScored, value);
+        }
         public LibraryEntryViewModel(LibraryEntry entry, Func<Task> save, LibraryViewModel library)
         {
             _entry = entry;
@@ -39,7 +46,7 @@ namespace AniTrack.ViewModels
                 }
             }, param => param is int episodeNumber && CanSkipEpisode(episodeNumber));
             UnmarkPreviousCommand = new RelayCommand(_ => UnmarkPrevious(), _ => CanUnmarkPrevious());
-
+            NeedsToBeScored = false;
 
             UpdatedThisSession = false;
         }
@@ -61,6 +68,10 @@ namespace AniTrack.ViewModels
                         {
                             StartDate = DateTime.Now;
                         }
+                        if (Score == 0)
+                        {
+                            NeedsToBeScored = true;
+                        }
                     }
                     if (value == WatchStatus.Watching && StartDate == null)
                     {
@@ -69,6 +80,10 @@ namespace AniTrack.ViewModels
                     if (_entry.Status == WatchStatus.Completed && value != WatchStatus.Completed)
                     {
                         EndDate = null;
+                    }
+                    if (value != WatchStatus.Completed)
+                    {
+                        NeedsToBeScored = false;
                     }
                     _entry.Status = value;
                     OnPropertyChanged(nameof(Status));
@@ -93,6 +108,7 @@ namespace AniTrack.ViewModels
             var previousStatus = Status;
             var previousEndDate = EndDate;
             var previousStartDate = StartDate;
+            var previousNeedsToBeScored = NeedsToBeScored;
             Status = newStatus;
             try
             {
@@ -103,6 +119,7 @@ namespace AniTrack.ViewModels
                 Status = previousStatus;
                 EndDate = previousEndDate;
                 StartDate = previousStartDate;
+                NeedsToBeScored = previousNeedsToBeScored;
             }
         }
         public int Score
@@ -114,7 +131,35 @@ namespace AniTrack.ViewModels
                 {
                     _entry.Score = value;
                     OnPropertyChanged(nameof(Score));
+                    OnPropertyChanged(nameof(ChosenScore));
                 }
+            }
+        }
+        public int ChosenScore
+        {
+            get => Score;
+            set
+            {
+                if (_entry.Score != value)
+                {
+                    UpdateScore(value);
+                }
+            }
+        }
+        public async void UpdateScore(int newScore)
+        {
+            var previousScore = Score;
+            Score = newScore;
+            var previousNeedsToBeScored = NeedsToBeScored;
+            NeedsToBeScored = false;
+            try
+            {
+                await _save();
+            }
+            catch (Exception)
+            {
+                Score = previousScore;
+                NeedsToBeScored = previousNeedsToBeScored;
             }
         }
         public string? Notes
@@ -311,6 +356,7 @@ namespace AniTrack.ViewModels
             var startDateCopy = StartDate;
             var endDateCopy = EndDate;
             var statusCopy = Status;
+            var previousNeedsToBeScored = NeedsToBeScored;
             Watched = episodeNumber;
             if (skippedEpisodes != null)
             {
@@ -335,7 +381,8 @@ namespace AniTrack.ViewModels
                 LastWatched = lastWatchedCopy;
                 StartDate = startDateCopy;
                 EndDate = endDateCopy;
-                
+                NeedsToBeScored = previousNeedsToBeScored;
+
                 if (skippedEpisodes != null)
                 {
                     UpdateEpisodesInfo(episodesInfoCopy);
