@@ -53,6 +53,16 @@ namespace AniTrack.Controls
             set => SetValue(EpisodeCommandProperty, value);
         }
 
+        public static readonly DependencyProperty SkipEpisodeCommandProperty =
+            DependencyProperty.Register(nameof(SkipEpisodeCommand), typeof(ICommand), typeof(EpisodeTracker),
+                new PropertyMetadata(null));
+
+        public ICommand? SkipEpisodeCommand
+        {
+            get => (ICommand?)GetValue(SkipEpisodeCommandProperty);
+            set => SetValue(SkipEpisodeCommandProperty, value);
+        }
+
         public static readonly DependencyProperty SkippedEpisodesProperty =
             DependencyProperty.Register(nameof(SkippedEpisodes), typeof(IReadOnlySet<int>), typeof(EpisodeTracker),
         new PropertyMetadata(null));

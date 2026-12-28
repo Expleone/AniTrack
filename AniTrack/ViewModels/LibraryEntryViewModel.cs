@@ -11,6 +11,9 @@ namespace AniTrack.ViewModels
         public RelayCommand MarkNextCommand { get; }
         public RelayCommand MarkWatchedCommand { get; }
         public RelayCommand DeleteCommand { get; }
+        public RelayCommand SkipNextCommand { get; }
+        public RelayCommand UnmarkPreviousCommand { get; }
+        public RelayCommand SkipEpisodeCommand { get; }
 
         public LibraryEntryViewModel(LibraryEntry entry, Func<Task> save, LibraryViewModel library)
         {
@@ -26,6 +29,17 @@ namespace AniTrack.ViewModels
                     MarkWatched(episodeNumber);
                 }
             }, param => param is int episodeNumber && episodeNumber >= 0 && episodeNumber <= EpisodeCount);
+            
+            SkipNextCommand = new RelayCommand(_ => SkipNext(), _ => CanMarkNext());
+            SkipEpisodeCommand = new RelayCommand(param =>
+            {
+                if (param is int episodeNumber)
+                {
+                    SkipEpisode(episodeNumber);
+                }
+            }, param => param is int episodeNumber && CanSkipEpisode(episodeNumber));
+            UnmarkPreviousCommand = new RelayCommand(_ => UnmarkPrevious(), _ => CanUnmarkPrevious());
+
 
             UpdatedThisSession = false;
         }
@@ -136,6 +150,8 @@ namespace AniTrack.ViewModels
         public int ProgressBarMax => Anime.Episodes ?? (Watched * 2 == 0 ? 1 : Watched * 2);
 
         public bool CanMarkNext() => !(Watched >= _entry.Anime.Episodes);
+        public bool CanUnmarkPrevious() => Watched > 0;
+        public bool CanSkipEpisode(int episodeNumber) => episodeNumber >= 1 && episodeNumber <= Watched;
 
         public void UpdateAnimeDetails(AnimeModel anime)
         {
@@ -170,25 +186,64 @@ namespace AniTrack.ViewModels
         {
             if (CanMarkNext())
             {
-                Watched++;
-                LastWatched = DateTime.Now;
-                try
-                {
-                    await _save();
-                }
-                catch (Exception)
-                {
-                    //TODO: Handle the exception (e.g., log it, show a message to the user, etc.)  
-                }
+                MarkWatched(Watched + 1);
             }
         }
+
         public async void MarkWatched(int episodeNumber)
         {
-            if (episodeNumber < 0 || episodeNumber > EpisodeCount)
+            var newSkippedEpisodes = new HashSet<int>(SkippedEpisodes);
+            newSkippedEpisodes.RemoveWhere(x => x >= episodeNumber);
+            ApplyEpisodesMarksAsync(episodeNumber, newSkippedEpisodes);
+        }
+
+        public async void SkipEpisode(int episodeNumber)
+        {
+            if (CanSkipEpisode(episodeNumber))
+            {
+                var skippedEpisodesCopy = SkippedEpisodes;
+                var newSkippedEpisodes = new HashSet<int>(SkippedEpisodes);
+                if (!newSkippedEpisodes.Add(episodeNumber))
+                {
+                    newSkippedEpisodes.Remove(episodeNumber);
+                }
+                ApplyEpisodesMarksAsync(Watched, newSkippedEpisodes);
+            }
+        }
+        public async void SkipNext()
+        {
+            if (CanMarkNext())
+            {
+                var newSkippedEpisodes = new HashSet<int>(SkippedEpisodes) { Watched + 1 };
+                ApplyEpisodesMarksAsync(Watched + 1, newSkippedEpisodes);
+            }
+        }
+        public async void UnmarkPrevious()
+        {
+            if (CanUnmarkPrevious())
+            {
+                var skippedEpisodesCopy = SkippedEpisodes;
+                var newSkippedEpisodes = new HashSet<int>(SkippedEpisodes);
+                newSkippedEpisodes.Remove(Watched);
+                ApplyEpisodesMarksAsync(Watched-1, newSkippedEpisodes);
+            }
+            
+        }
+        public async void ApplyEpisodesMarksAsync(int episodeNumber, HashSet<int>? skippedEpisodes)
+        {
+            if (episodeNumber < 0 || episodeNumber > _entry.Anime.Episodes)
             {
                 throw new ArgumentOutOfRangeException(nameof(episodeNumber), "Episode number is out of range.");
             }
+            var episodesInfoCopy= _entry.EpisodesInfo;
+            var watchedCopy = Watched;
             Watched = episodeNumber;
+            if (skippedEpisodes != null)
+            {
+                var newEpisodesInfo = new EpisodesModel(EpisodeCount, FillerEpisodes, RecapEpisodes, skippedEpisodes);
+                UpdateEpisodesInfo(newEpisodesInfo);
+            }
+            
             LastWatched = DateTime.Now;
             try
             {
@@ -196,7 +251,13 @@ namespace AniTrack.ViewModels
             }
             catch (Exception)
             {
+
                 //TODO: Handle the exception (e.g., log it, show a message to the user, etc.)
+                Watched = watchedCopy;
+                if (skippedEpisodes != null)
+                {
+                    UpdateEpisodesInfo(episodesInfoCopy);
+                }
             }
         }
 

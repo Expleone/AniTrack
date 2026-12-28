@@ -23,10 +23,43 @@
                                      SkippedEpisodes="{Binding SkippedEpisodes}"
                                      FillerEpisodes="{Binding FillerEpisodes}"
                                      RecapEpisodes="{Binding RecapEpisodes}"
-                                     EpisodeCommand="{Binding MarkWatchedCommand}"/>
+                                     EpisodeCommand="{Binding MarkWatchedCommand}"
+                                     SkipEpisodeCommand="{Binding SkipEpisodeCommand}"/>
         </ScrollViewer>
-        <DockPanel Grid.Row="2">
-            <Button Content="Remove from List" DockPanel.Dock="Left" Command="{Binding DeleteCommand}"/>
-        </DockPanel>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" 
+                    Content="&#xE74D;" 
+                    FontSize="20" 
+                    Margin="2"
+                    VerticalAlignment="Center" 
+                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding DeleteCommand}"/>
+            <Button Grid.Column="2"
+                    FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                    Content="&#xE738;"
+                    FontSize="20"
+                    Margin="2"
+                    VerticalAlignment="Center" 
+                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding UnmarkPreviousCommand}"/>
+            <Button Grid.Column="3"
+                    Content="Skip"
+                    FontSize="15"
+                    Margin="2"
+                    VerticalAlignment="Center" 
+                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding SkipNextCommand}"/>
+            
+            <Button Grid.Column="4" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                    Content="&#xE710;" 
+                    FontSize="20"
+                    Margin="2"
+                    VerticalAlignment="Center" 
+                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding MarkNextCommand}"/>   
+        </Grid>
     </Grid>
 </UserControl>

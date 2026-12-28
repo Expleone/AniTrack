@@ -36,6 +36,10 @@
                                                      RelativeSource="{RelativeSource AncestorType={x:Type controls:EpisodeTracker}}" />
                                         </MultiBinding>
                                     </Button.Background>
+
+                                    <Button.InputBindings>
+                                        <MouseBinding MouseAction="RightClick" Command="{Binding SkipEpisodeCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:EpisodeTracker}}}" CommandParameter="{Binding}"/>
+                                    </Button.InputBindings>
                                 </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
