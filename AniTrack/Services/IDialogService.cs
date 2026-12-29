@@ -8,6 +8,8 @@ namespace AniTrack.Services
     {
         bool Confirm(string message, string title);
         void ShowError(string message, string title);
+        string? AskSavePath(string suggestedName);
+        string? AskOpenPath(string suggestedName);
     }
 
 }

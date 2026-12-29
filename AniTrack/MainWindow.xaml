@@ -34,13 +34,14 @@
         </Grid.ColumnDefinitions>
 
         <Border Grid.Column="0">
-            <DockPanel>
-                <Label Content="Navigation" DockPanel.Dock="Top" Height="29"/>
+            <DockPanel Margin="5">
                 <CheckBox DockPanel.Dock="Bottom" Height="38" IsChecked="{Binding IsDarkTheme}">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="Dark theme" VerticalAlignment="Center" />
                     </StackPanel>
                 </CheckBox>
+                <Button Content="Export Library" Height="30" HorizontalAlignment="Left" Margin="0,0,0,5" DockPanel.Dock="Bottom" Command="{Binding LibraryViewModel.ExportCommand}"/>
+                <Button Content="Import Library" Height="30" HorizontalAlignment="Left" Margin="0,0,0,5" DockPanel.Dock="Bottom" Command="{Binding LibraryViewModel.ImportCommand}"/>
                 <StackPanel>
                     <RadioButton IsChecked="True" Command="{Binding OpenPageCommand}" CommandParameter="{Binding LibraryViewModel}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

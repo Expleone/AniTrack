@@ -60,5 +60,30 @@ namespace AniTrack.Services
                 _gate.Release();
             }
         }
+
+        public async Task ExportAsync(List<LibraryEntry> entries, string filePath)
+        {
+            await using FileStream stream = File.Create(filePath);
+            await JsonSerializer.SerializeAsync(stream, entries, JsonOptions);
+        }
+
+        public async Task<List<LibraryEntry>> ImportAsync(string filePath)
+        {
+            if (!File.Exists(filePath))
+            {
+                throw new FileNotFoundException($"The file {filePath} does not exist.");
+            }
+            try
+            {
+                await using FileStream stream = File.OpenRead(filePath);
+                var entries = await JsonSerializer.DeserializeAsync<List<LibraryEntry>>(stream, JsonOptions);
+                return entries ?? new List<LibraryEntry>();
+
+            }
+            catch (JsonException ex)
+            {
+                throw new LibraryDamagedException($"The file {filePath} is corrupted and cannot be imported.", ex);
+            }
+        }
     }
 }

@@ -17,6 +17,8 @@ namespace AniTrack.ViewModels
         private readonly IAnimeApi _animeApi;
         private readonly IDialogService _dialogService;
         public bool IsLoading { get => _isLoading; private set => SetProperty(ref _isLoading, value); }
+        public RelayCommand ExportCommand { get; }
+        public RelayCommand ImportCommand { get; }
         private Task SaveAllAsync()
         {
             List<LibraryEntry> entries = Items.Select(vm => vm.Entry).ToList();
@@ -47,6 +49,8 @@ namespace AniTrack.ViewModels
             _storage = storage;
             _animeApi = animeApi;
             _dialogService = dialogService;
+            ExportCommand = new RelayCommand(_ => ExportLibraryAsync());
+            ImportCommand = new RelayCommand(_ => ImportLibraryAsync());
         }
 
         public LibraryEntryViewModel? SelectedEntry
@@ -152,6 +156,67 @@ namespace AniTrack.ViewModels
                 }
             }
         }
+
+        public async void ExportLibraryAsync()
+        {
+            try
+            {
+                var filePath = _dialogService.AskSavePath("AniTrackLibrary.json");
+                if (filePath == null)
+                {
+                    return; // User cancelled the dialog
+                }
+                List<LibraryEntry> entries = Items.Select(vm => vm.Entry).ToList();
+                await _storage.ExportAsync(entries, filePath);
+            }
+            catch (Exception)
+            {
+                _dialogService.ShowError("Your library couldn't be exported. Try another folder or file name.", "Export Error");
+            }
+        }
+
+        public async void ImportLibraryAsync()
+        {
+            try
+            {
+                var filePath = _dialogService.AskOpenPath("AniTrackLibrary.json");
+                if (filePath == null)
+                {
+                    return; // User cancelled the dialog
+                }
+                List<LibraryEntry> importedEntries = await _storage.ImportAsync(filePath);
+                if (!_dialogService.Confirm($"Replace your {Items.Count} shows with {importedEntries.Count} shows from this file?", "Confirm Import"))
+                {
+                    return; // User cancelled the import
+                }
+                var oldEntries = Items.ToList();
+                SelectedEntry = null;
+                Items.Clear();
+                var entries = importedEntries.OrderByDescending(e => e.LastWatched).ToList();
+                foreach (var entry in entries)
+                {
+                    Items.Add(new LibraryEntryViewModel(entry, SaveAllWithErrorHandlingAsync, this));
+                }
+                try
+                {
+                    await SaveAllWithErrorHandlingAsync();
+                }
+                catch
+                {
+                    Items.Clear();
+                    foreach (var entry in oldEntries)
+                    {
+                        Items.Add(entry);
+                    }
+                }
+                
+            }
+            catch (Exception)
+            {
+                _dialogService.ShowError("Your library couldn't be imported. Check that the file is a valid AniTrack library file.", "Import Error");
+            }
+        }
+
     }
 
 }

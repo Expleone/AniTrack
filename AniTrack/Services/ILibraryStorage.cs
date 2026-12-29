@@ -9,5 +9,7 @@ namespace AniTrack.Services
     {
         Task<List<LibraryEntry>> LoadAsync();
         Task SaveAsync(List<LibraryEntry> entries);
+        Task ExportAsync(List<LibraryEntry> entries, string filePath);
+        Task<List<LibraryEntry>> ImportAsync(string filePath);
     }
 }
