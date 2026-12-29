@@ -18,7 +18,9 @@ namespace AniTrack
             var storage = new JsonLibraryStorage();
             var dialogService = new DialogService();
             var animeApi = new TenraiApi();
-            var libraryViewModel = new LibraryViewModel(storage, animeApi, dialogService);
+            LibraryViewModel libraryViewModel = new LibraryViewModel(storage, animeApi, dialogService);
+            
+
             var searchViewModel = new SearchViewModel(animeApi, libraryViewModel);
             var themeService = new ThemeServise();
             var mainViewModel = new MainViewModel(libraryViewModel, searchViewModel, themeService);
@@ -27,7 +29,16 @@ namespace AniTrack
                 DataContext = mainViewModel
             };
             mainWindow.Show();
-            await libraryViewModel.LoadAsync();
+            try
+            {
+                
+                await libraryViewModel.LoadAsync();
+            }
+            catch (Exception)
+            {
+                dialogService.ShowError("Your library couldn't be opened. Close other programs that may be using it, then start AniTrack again.", "Loading Error");
+                Shutdown();
+            }
         }
 
     }
