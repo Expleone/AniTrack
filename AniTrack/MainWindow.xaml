@@ -52,11 +52,6 @@
                             <TextBlock Text="Search" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
-                    <RadioButton IsChecked="False" IsEnabled="False">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Statistics" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </RadioButton>
                 </StackPanel>
             </DockPanel>
         </Border>
