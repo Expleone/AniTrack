@@ -171,9 +171,36 @@ namespace AniTrack.ViewModels
                 {
                     _entry.Notes = value;
                     OnPropertyChanged(nameof(Notes));
+                    OnPropertyChanged(nameof(NotesInput));
                 }
             }
         }
+
+        public string NotesInput
+        {
+            get => Notes ?? string.Empty;
+            set
+            {
+                if (Notes != value)
+                {
+                    UpdateNotes(value);
+                }
+            }
+        }
+        public async void UpdateNotes(string newNotes)
+        {
+            var previousNotes = Notes;
+            Notes = newNotes;
+            try
+            {
+                await _save();
+            }
+            catch (Exception)
+            {
+                //TODO: Handle the exception (e.g., log it, show a message to the user, etc.)
+            }
+        }
+
         public DateTime? StartDate
         {
             get => _entry.StartDate;

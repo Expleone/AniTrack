@@ -22,7 +22,11 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <ScrollViewer Grid.Row="0">
+            <StackPanel>
                 <local:AnimeInfoView/>
+                <TextBlock Text="Your Note:" TextWrapping="Wrap" Margin="3"/>
+                <TextBox Text="{Binding NotesInput}" AcceptsReturn="True" MinHeight="60" Margin="3" TextWrapping="Wrap"/>
+            </StackPanel>
         </ScrollViewer>
         <Grid MaxHeight="150" Grid.Row="1">
             <Grid.RowDefinitions>
@@ -81,7 +85,8 @@
                     FontSize="20" 
                     Margin="2"
                     VerticalAlignment="Center" 
-                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding DeleteCommand}"/>
+                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding DeleteCommand}"
+                    ToolTip="Delete from Library"/>
             
                 <Button Grid.Column="2"
                     FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
@@ -89,20 +94,23 @@
                     FontSize="20"
                     Margin="2"
                     VerticalAlignment="Center" 
-                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding UnmarkPreviousCommand}"/>
+                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding UnmarkPreviousCommand}"
+                        ToolTip="Unmark Previous"/>
             <Button Grid.Column="3"
                     Content="Skip"
                     FontSize="15"
                     Margin="2"
                     VerticalAlignment="Center" 
-                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding SkipNextCommand}"/>
+                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding SkipNextCommand}"
+                    ToolTip="Skip Next"/>
             
             <Button Grid.Column="4" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                     Content="&#xE710;" 
                     FontSize="20"
                     Margin="2"
                     VerticalAlignment="Center" 
-                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding MarkNextCommand}"/>   
+                    HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding MarkNextCommand}"
+                    ToolTip="Mark Next (Ctrl+N)"/>   
         </Grid>
     </Grid>
 </UserControl>
