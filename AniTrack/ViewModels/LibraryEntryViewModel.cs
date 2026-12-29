@@ -197,7 +197,7 @@ namespace AniTrack.ViewModels
             }
             catch (Exception)
             {
-                //TODO: Handle the exception (e.g., log it, show a message to the user, etc.)
+                //Error shown to user in LibraryViewModel
             }
         }
 

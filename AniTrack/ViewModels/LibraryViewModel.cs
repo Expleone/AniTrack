@@ -30,7 +30,7 @@ namespace AniTrack.ViewModels
             entries = entries.OrderByDescending(e => e.LastWatched).ToList();
             foreach (var entry in entries)
             {
-                Items.Add(new LibraryEntryViewModel(entry, SaveAllAsync, this));
+                Items.Add(new LibraryEntryViewModel(entry, SaveAllWithErrorHandlingAsync, this));
             }
             IsLoading = false;
         }
@@ -99,11 +99,11 @@ namespace AniTrack.ViewModels
                 LastWatched = null,
                 Watched = 0
             };
-            var entryViewModel = new LibraryEntryViewModel(entry, SaveAllAsync, this);
+            var entryViewModel = new LibraryEntryViewModel(entry, SaveAllWithErrorHandlingAsync, this);
             Items.Add(entryViewModel);
             try
             {
-                await SaveAllAsync();
+                await SaveAllWithErrorHandlingAsync();
             }
             catch
             {
@@ -113,7 +113,18 @@ namespace AniTrack.ViewModels
         }
         public LibraryEntryViewModel? Details => SelectedEntry;
 
-
+        public async Task SaveAllWithErrorHandlingAsync()
+        {
+            try
+            {
+                await SaveAllAsync();
+            }
+            catch (Exception)
+            {
+                _dialogService.ShowError("Your change couldn't be saved. Check that the disk isn't full and that no other program is using the library file, then try again.", "Save Error");
+                throw;
+            }
+        }
         public async Task RemoveEntryAsync(LibraryEntryViewModel entryViewModel)
         {
             if (_dialogService.Confirm($"Remove '{entryViewModel.Title}' from your library?\nYour progress will be lost.", "Confirm Removal"))
@@ -122,7 +133,7 @@ namespace AniTrack.ViewModels
                 Items.Remove(entryViewModel);
                 try
                 {
-                    await SaveAllAsync();
+                    await SaveAllWithErrorHandlingAsync();
                     if (SelectedEntry == entryViewModel)
                         SelectedEntry = null;
                 }
