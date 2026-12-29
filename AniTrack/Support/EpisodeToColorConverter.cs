@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows;
 
 namespace AniTrack.Support
 {
@@ -47,9 +48,9 @@ namespace AniTrack.Support
                     return FillerBrush;
                 }
                 
-                return NotWatchedBrush;
+                return Application.Current.TryFindResource("ControlFillColorDefaultBrush") ?? NotWatchedBrush;
             }
-            return NotWatchedBrush;
+            return Application.Current.TryFindResource("ControlFillColorDefaultBrush") ?? NotWatchedBrush;
         }
 
         public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)

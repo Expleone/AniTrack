@@ -6,7 +6,7 @@
              xmlns:local="clr-namespace:AniTrack.Views"
              mc:Ignorable="d" 
                                    d:DesignHeight="450" d:DesignWidth="340">
-    <Grid Background="White">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
@@ -14,7 +14,7 @@
         <ScrollViewer Grid.Row="0">
             <local:AnimeInfoView/>
         </ScrollViewer>
-        <DockPanel Grid.Row="1">
+        <DockPanel Grid.Row="1" Margin="3">
             <Button Content="Add to Library" DockPanel.Dock="Left" Command="{Binding AddToLibraryCommand}"/>
         </DockPanel>
     </Grid>

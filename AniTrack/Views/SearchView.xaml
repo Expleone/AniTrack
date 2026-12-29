@@ -11,6 +11,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="../Styles/SearchStyle.xaml" />
+                <ResourceDictionary Source="../Styles/CardStyle.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <support:WidthToColumnsConverter x:Key="WidthToColumns" />
         </ResourceDictionary>
@@ -31,8 +32,8 @@
                 <Button Grid.Column="1" Content="Search" Command="{Binding SearchCommand}" Margin="5" IsDefault="True"/>
             </Grid>
             <ListBox Grid.Row="1" ItemsSource="{Binding SearchResults}"
-                     HorizontalContentAlignment="Stretch"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     Style="{StaticResource CardListStyle}"
+                     ItemContainerStyle="{StaticResource CardItemStyle}"
                      SelectedItem="{Binding SelectedSearchResult}">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -44,33 +45,46 @@
                 </ListBox.ItemsPanel>
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Grid ToolTip="{Binding Title}">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <Grid>
-                                <Viewbox>
-                                    <Border Background="Gray" Height="200" Width="140">
-                                        <Image Source="{Binding ImageUrl}" Height="200" Stretch="Uniform" />
-                                    </Border>
-                                </Viewbox>
-                                <Button Content=" + " Width="28" Height="28" Margin="4"
-                                        Command="{Binding AddToLibraryCommand}"
-                                        HorizontalAlignment="Right" VerticalAlignment="Top"
-                                        ToolTip="Add to Library"/>
-                            </Grid>
-                            
-                            <Grid Grid.Row="1">
+                        <Border Style="{StaticResource CardStyle}">
+                            <Grid ToolTip="{Binding Title}">
                                 <Grid.RowDefinitions>
-                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-                                <TextBlock Text="{Binding Title}" Grid.Row="0" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Info}" Grid.Row="1" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"/>
+                                <Grid>
+                                    <Viewbox>
+                                        <Border Background="{DynamicResource ControlFillColorDefaultBrush}" CornerRadius="4">
+                                            <Border Height="200" Width="140" CornerRadius="4">
+                                                <Border.Background>
+                                                    <ImageBrush ImageSource="{Binding ImageUrl}" Stretch="UniformToFill" />
+                                                </Border.Background>
+                                            </Border>
+                                        </Border>
+                                    </Viewbox>
+                                    <Border Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" CornerRadius="4"
+                                            VerticalAlignment="Top" 
+                                            HorizontalAlignment="Right"
+                                            
+                                            Margin="2">
+                                        <Button FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                            Content="&#xE710;" 
+                                            FontSize="14"
+                                             Command="{Binding AddToLibraryCommand}"
+                                            ToolTip="Add to Library"/>
+                                    </Border>
+                                </Grid>
 
+                                <Grid Grid.Row="1">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="{Binding Title}" Grid.Row="0" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Info}" Grid.Row="1" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"/>
+
+                                </Grid>
                             </Grid>
-                        </Grid>
+                        </Border>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
@@ -80,24 +94,24 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <Button Content="Previous" Grid.Column="0" Command="{Binding PreviousPageCommand}" />
+                <Button Content="Previous" Grid.Column="0" Command="{Binding PreviousPageCommand}" Margin="3"/>
                 <TextBlock Text="{Binding PageInfo}" 
                        Grid.Column="1"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"/>
-                <Button Content="Next" Grid.Column="2" Command="{Binding NextPageCommand}" />
+                <Button Content="Next" Grid.Column="2" Command="{Binding NextPageCommand}" Margin="3"/>
             </Grid>
         </Grid>
         <TextBlock Style="{StaticResource LoadingStyle}"
                    Text="Loading..."
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center" 
-                   Background="White"
+                   Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
                    Padding="10"/>
         <TextBlock Style="{StaticResource ErrorMessageStyle}"
                    HorizontalAlignment="Center"
                    VerticalAlignment="Center"
-                   Background="White"
+                   Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
                    Padding="10"/>
         <TextBlock Style="{StaticResource NothingFoundStyle}"
            Text="Nothing found"

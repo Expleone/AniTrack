@@ -14,26 +14,37 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
     </UserControl.Resources>
     
-    <Grid Background="White">
+    <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="3*" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <ScrollViewer Grid.Row="0">
-            <local:AnimeInfoView/>
+                <local:AnimeInfoView/>
         </ScrollViewer>
+        <Grid MaxHeight="150" Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <ScrollViewer Grid.Row="0" >
+                <controls:EpisodeTracker EpisodeCount="{Binding EpisodeCount}" 
+                                         Watched="{Binding Watched}"
+                                         SkippedEpisodes="{Binding SkippedEpisodes}"
+                                         FillerEpisodes="{Binding FillerEpisodes}"
+                                         RecapEpisodes="{Binding RecapEpisodes}"
+                                         EpisodeCommand="{Binding MarkWatchedCommand}"
+                                         SkipEpisodeCommand="{Binding SkipEpisodeCommand}"/>
+            </ScrollViewer>
+            <TextBlock Grid.Row="1" 
+                       Text="Finished! How would you rate it?" 
+                       Margin="2" VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="Bold" 
+                       Visibility="{Binding NeedsToBeScored, Converter={StaticResource BoolToVisibility}}"/>
+        </Grid>
 
-        <ScrollViewer Grid.Row="1" MaxHeight="150">
-            <controls:EpisodeTracker EpisodeCount="{Binding EpisodeCount}" 
-                                     Watched="{Binding Watched}"
-                                     SkippedEpisodes="{Binding SkippedEpisodes}"
-                                     FillerEpisodes="{Binding FillerEpisodes}"
-                                     RecapEpisodes="{Binding RecapEpisodes}"
-                                     EpisodeCommand="{Binding MarkWatchedCommand}"
-                                     SkipEpisodeCommand="{Binding SkipEpisodeCommand}"/>
-        </ScrollViewer>
+        
 
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
@@ -71,7 +82,7 @@
                     Margin="2"
                     VerticalAlignment="Center" 
                     HorizontalAlignment="Center" DockPanel.Dock="Left" Command="{Binding DeleteCommand}"/>
-            <TextBlock Grid.Column="1" Text="Finished! How would you rate it?" Margin="2" VerticalAlignment="Center" HorizontalAlignment="Center" FontWeight="Bold" Visibility="{Binding NeedsToBeScored, Converter={StaticResource BoolToVisibility}}"/>
+            
                 <Button Grid.Column="2"
                     FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                     Content="&#xE738;"

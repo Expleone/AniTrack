@@ -12,12 +12,16 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="150"/>
                     <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>   
+                </Grid.ColumnDefinitions>
 
-                <Border Background="Gray" Grid.Column="0">
-                    <Image  Source="{Binding Anime.ImageUrl}" Width="150" Stretch="Uniform" HorizontalAlignment="Left"/>
+            <Border Background="{DynamicResource ControlFillColorDefaultBrush}" CornerRadius="4" Margin="4">
+                <Border CornerRadius="4" >
+                    <Border.Background>
+                        <ImageBrush ImageSource="{Binding Anime.ImageUrl}" Stretch="Uniform" />
+                    </Border.Background>
                 </Border>
-                <StackPanel Orientation="Vertical" Grid.Column="1" HorizontalAlignment="Left">
+            </Border>
+            <StackPanel Orientation="Vertical" Grid.Column="1" HorizontalAlignment="Left" Margin="8,0,0,8">
 
                     <TextBlock Text="MAL Score"/>
                     <TextBlock Text="{Binding Anime.Score, TargetNullValue=N/A}"/>
@@ -36,7 +40,7 @@
 
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#E0E0E0" 
+                            <Border  Background="{DynamicResource ControlFillColorDefaultBrush}"
                             CornerRadius="4" 
                             Padding="8,3" 
                             Margin="0,0,6,6">
@@ -47,7 +51,7 @@
                     </ItemsControl>
                 </StackPanel>
             </Grid>
-            <Border Background="LightGray">
+        <Border  Background="{DynamicResource ControlFillColorDefaultBrush}">
                 <StackPanel  Orientation="Horizontal" HorizontalAlignment="Center">
                     <TextBlock Text="{Binding Anime.Type, TargetNullValue=N/A}"/>
                     <TextBlock Text=" | "/>
@@ -58,8 +62,8 @@
                     <TextBlock Text="{Binding Anime.Duration, TargetNullValue=N/A}"/>
                 </StackPanel>
             </Border>
-            <TextBlock Text="Synopsis:"/>
-            <TextBlock Text="{Binding Anime.Synopsis, TargetNullValue=N/A}" TextWrapping="Wrap" />
+            <TextBlock Text="Synopsis:" Margin="8"/>
+            <TextBlock Text="{Binding Anime.Synopsis, TargetNullValue=N/A}" TextWrapping="Wrap" Margin="8"/>
 
         </StackPanel>
 </UserControl>
