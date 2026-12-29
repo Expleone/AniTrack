@@ -22,6 +22,10 @@
             <views:SearchResultView />
         </DataTemplate>
     </Window.Resources>
+    <Window.InputBindings>
+        <KeyBinding Key="N" Modifiers="Ctrl"
+                Command="{Binding CurrentViewModel.Details.MarkNextCommand}"/>
+    </Window.InputBindings>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="150" />
