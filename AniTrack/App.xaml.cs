@@ -20,7 +20,8 @@ namespace AniTrack
             var animeApi = new TenraiApi();
             var libraryViewModel = new LibraryViewModel(storage, animeApi, dialogService);
             var searchViewModel = new SearchViewModel(animeApi, libraryViewModel);
-            var mainViewModel = new MainViewModel(libraryViewModel, searchViewModel);
+            var themeService = new ThemeServise();
+            var mainViewModel = new MainViewModel(libraryViewModel, searchViewModel, themeService);
             var mainWindow = new MainWindow
             {
                 DataContext = mainViewModel

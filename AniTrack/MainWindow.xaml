@@ -32,7 +32,7 @@
         <Border Grid.Column="0">
             <DockPanel>
                 <Label Content="Navigation" DockPanel.Dock="Top" Height="29"/>
-                <CheckBox DockPanel.Dock="Bottom"  IsChecked="False" Height="38">
+                <CheckBox DockPanel.Dock="Bottom" Height="38" IsChecked="{Binding IsDarkTheme}">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="Dark theme" VerticalAlignment="Center" />
                     </StackPanel>

@@ -15,10 +15,26 @@ namespace AniTrack.ViewModels
         private ViewModelBase _currentViewModel;
         public ViewModelBase CurrentViewModel { get => _currentViewModel; set => SetProperty(ref _currentViewModel, value); }
         public ICommand OpenPageCommand { get; }
-        public MainViewModel(LibraryViewModel libraryViewModel, SearchViewModel searchViewModel)
+        private readonly IThemeService _themeService;
+        private bool _isDarkTheme = false;
+        public bool IsDarkTheme
+        {
+            get => _isDarkTheme;
+            set
+            {
+                if (value != IsDarkTheme)
+                {
+                    _isDarkTheme = value;
+                    _themeService.SetDark(value);
+                    OnPropertyChanged(nameof(IsDarkTheme));
+                }
+            }
+        }
+        public MainViewModel(LibraryViewModel libraryViewModel, SearchViewModel searchViewModel, IThemeService themeService)
         {
             _currentViewModel = libraryViewModel;
-            
+            _themeService = themeService;
+
             LibraryViewModel = libraryViewModel;
             SearchViewModel = searchViewModel;
             OpenPageCommand = new RelayCommand(page => CurrentViewModel = (ViewModelBase)page!);
