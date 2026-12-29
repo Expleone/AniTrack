@@ -25,12 +25,20 @@ namespace AniTrack.ViewModels
         public async Task LoadAsync()
         {
             IsLoading = true;
-            List<LibraryEntry> entries = await _storage.LoadAsync();
-            Items.Clear();
-            entries = entries.OrderByDescending(e => e.LastWatched).ToList();
-            foreach (var entry in entries)
+            try
             {
-                Items.Add(new LibraryEntryViewModel(entry, SaveAllWithErrorHandlingAsync, this));
+                List<LibraryEntry> entries = await _storage.LoadAsync();
+                Items.Clear();
+                entries = entries.OrderByDescending(e => e.LastWatched).ToList();
+                foreach (var entry in entries)
+                {
+                    Items.Add(new LibraryEntryViewModel(entry, SaveAllWithErrorHandlingAsync, this));
+                }
+            }
+            catch (LibraryDamagedException ex)
+            {
+                Items.Clear();
+                _dialogService.ShowError($"{ex.Message} A new library has been created.", "Library Corrupted");
             }
             IsLoading = false;
         }

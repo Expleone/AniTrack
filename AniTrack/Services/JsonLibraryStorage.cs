@@ -34,11 +34,12 @@ namespace AniTrack.Services
                 return await JsonSerializer.DeserializeAsync<List<LibraryEntry>>(stream, JsonOptions)
                     ?? new List<LibraryEntry>();
             }
-            catch (JsonException)
+            catch (JsonException ex)
             {
                 string backupPath = $"{_path}.corrupt";
                 File.Move(_path, backupPath, overwrite: true);
-                return new List<LibraryEntry>();
+                throw new LibraryDamagedException($"The library file is corrupted and has been moved to {backupPath}.", ex);
+
             }
         }
 
