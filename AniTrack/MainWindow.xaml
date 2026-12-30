@@ -9,18 +9,23 @@
         mc:Ignorable="d"
         Title="AniTrack" Height="600" Width="1010" MinWidth="900" MinHeight="450">
     <Window.Resources>
-        <DataTemplate DataType="{x:Type vm:LibraryViewModel}">
-            <views:LibraryView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SearchViewModel}">
-            <views:SearchView />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:LibraryEntryViewModel}">
-            <views:DetailsLibraryEntry />
-        </DataTemplate>
-        <DataTemplate DataType="{x:Type vm:SearchResultViewModel}">
-            <views:SearchResultView />
-        </DataTemplate>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles/NavigationStyle.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <DataTemplate DataType="{x:Type vm:LibraryViewModel}">
+                <views:LibraryView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SearchViewModel}">
+                <views:SearchView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:LibraryEntryViewModel}">
+                <views:DetailsLibraryEntry />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SearchResultViewModel}">
+                <views:SearchResultView />
+            </DataTemplate>
+        </ResourceDictionary>
     </Window.Resources>
     <Window.InputBindings>
         <KeyBinding Key="N" Modifiers="Ctrl"
@@ -43,16 +48,10 @@
                 <Button Content="Export Library" Height="30" HorizontalAlignment="Left" Margin="0,0,0,5" DockPanel.Dock="Bottom" Command="{Binding LibraryViewModel.ExportCommand}"/>
                 <Button Content="Import Library" Height="30" HorizontalAlignment="Left" Margin="0,0,0,5" DockPanel.Dock="Bottom" Command="{Binding LibraryViewModel.ImportCommand}"/>
                 <StackPanel>
-                    <RadioButton IsChecked="True" Command="{Binding OpenPageCommand}" CommandParameter="{Binding LibraryViewModel}">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Library" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </RadioButton>
-                    <RadioButton IsChecked="False" Command="{Binding OpenPageCommand}" CommandParameter="{Binding SearchViewModel}">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Search" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </RadioButton>
+                    <RadioButton Style="{StaticResource NavigationButtonStyle}" Tag="&#xE8F1;" Content="Library"
+                                 IsChecked="True" Command="{Binding OpenPageCommand}" CommandParameter="{Binding LibraryViewModel}"/>
+                    <RadioButton Style="{StaticResource NavigationButtonStyle}" Tag="&#xE721;" Content="Search"
+                                 Command="{Binding OpenPageCommand}" CommandParameter="{Binding SearchViewModel}"/>
                 </StackPanel>
             </DockPanel>
         </Border>
