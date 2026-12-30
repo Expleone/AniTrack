@@ -34,7 +34,7 @@ namespace AniTrack.ViewModels
 
         public string Title
         {
-            get => _anime.Title ?? _anime.TitleEnglish ?? _anime.TitleJapanese ?? "Unknown Title";
+            get => _anime.TitleEnglish ?? _anime.Title ?? _anime.TitleJapanese ?? "Unknown Title";
         }
         public string Type
         {
