@@ -2,7 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="clr-namespace:AniTrack.Controls"
                     xmlns:support="clr-namespace:AniTrack.Support">
-
+    
+    <support:EpisodeToTextConverter x:Key="EpisodeToTextConverter" />
     <support:EpisodeToColorConverter x:Key="EpisodeToColorConverter" />
 
     <Style TargetType="controls:EpisodeTracker">
@@ -37,8 +38,21 @@
                                                      RelativeSource="{RelativeSource AncestorType={x:Type controls:EpisodeTracker}}" />
                                         </MultiBinding>
                                     </Button.Background>
+                                    <Button.ToolTip>
+                                        <MultiBinding Converter="{StaticResource EpisodeToTextConverter}">
+                                            <Binding />
+                                            <Binding Path="Watched"
+                                                     RelativeSource="{RelativeSource AncestorType={x:Type controls:EpisodeTracker}}" />
+                                            <Binding Path="FillerEpisodes"
+                                                     RelativeSource="{RelativeSource AncestorType={x:Type controls:EpisodeTracker}}" />
+                                            <Binding Path="RecapEpisodes"
+                                                     RelativeSource="{RelativeSource AncestorType={x:Type controls:EpisodeTracker}}" />
+                                            <Binding Path="SkippedEpisodes"
+                                                     RelativeSource="{RelativeSource AncestorType={x:Type controls:EpisodeTracker}}" />
+                                        </MultiBinding>
+                                    </Button.ToolTip>
 
-                                    <Button.InputBindings>
+                                        <Button.InputBindings>
                                         <MouseBinding MouseAction="RightClick" Command="{Binding SkipEpisodeCommand, RelativeSource={RelativeSource AncestorType={x:Type controls:EpisodeTracker}}}" CommandParameter="{Binding}"/>
                                     </Button.InputBindings>
                                 </Button>
