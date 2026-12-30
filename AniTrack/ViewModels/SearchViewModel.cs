@@ -24,6 +24,7 @@ namespace AniTrack.ViewModels
         private SearchResultViewModel? _selectedSearchResult;
 
         private bool _NothingFound = false;
+        private bool _haveSearched = false;
 
         public SearchViewModel(IAnimeApi animeApi, LibraryViewModel library)
         {
@@ -66,6 +67,11 @@ namespace AniTrack.ViewModels
             get => _NothingFound;
             private set => SetProperty(ref _NothingFound, value);
         }
+        public bool HaveSearched
+        {
+            get => _haveSearched;
+            private set => SetProperty(ref _haveSearched, value);
+        }
         private string _pageInfo = string.Empty;
         public string PageInfo
         {
@@ -96,6 +102,7 @@ namespace AniTrack.ViewModels
             ErrorMessage = string.Empty;
             IsSearching = true;
             
+            HaveSearched = true;
             try
             {
                 NothingFound = false;

@@ -117,5 +117,9 @@
            Text="Nothing found"
            HorizontalAlignment="Center"
            VerticalAlignment="Center" />
+        <TextBlock Style="{StaticResource HaveNotSearchedStyle}"
+           Text="Search for an anime by title to add it to your library."
+           HorizontalAlignment="Center"
+           VerticalAlignment="Center" />
     </Grid>
 </UserControl>

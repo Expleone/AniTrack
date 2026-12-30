@@ -34,5 +34,13 @@
             </DataTrigger>
         </Style.Triggers>
     </Style>
+    <Style x:Key="HaveNotSearchedStyle">
+        <Setter Property="TextBlock.Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding HaveSearched}" Value="False">
+                <Setter Property="TextBlock.Visibility" Value="Visible"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
 
 </ResourceDictionary>
