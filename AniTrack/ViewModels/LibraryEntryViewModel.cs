@@ -54,6 +54,14 @@ namespace AniTrack.ViewModels
         public bool UpdatedThisSession { get; set; }
         public LibraryEntry Entry { get => _entry; }
         public AnimeModel Anime { get => _entry.Anime; }
+        public double MALScore { get => _entry.Anime.Score ?? 0; }
+        public double ProgressPercentage
+        {
+            get
+            {
+                return (double)Watched / ProgressBarMax * 100;
+            }
+        }
         public WatchStatus Status
         {
             get => _entry.Status;
@@ -278,6 +286,7 @@ namespace AniTrack.ViewModels
                     OnPropertyChanged(nameof(Watched));
                     OnPropertyChanged(nameof(WatchedDisplay));
                     OnPropertyChanged(nameof(ProgressBarMax));
+                    OnPropertyChanged(nameof(ProgressPercentage));
                 }
             }
         }

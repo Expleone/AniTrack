@@ -18,10 +18,33 @@
     </UserControl.Resources>
 
     <Grid>
-        <ListBox ItemsSource="{Binding Items}"  
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="140"/>
+                <ColumnDefinition Width="155"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"  Grid.Column="0" Margin="0,0,0,5" ToolTip="Filter by title name"/>
+            <ComboBox ItemsSource="{Binding StatusOptions}" 
+                      SelectedItem="{Binding FilterStatus}" 
+                      DisplayMemberPath="DisplayName" 
+                      Grid.Column="1" Margin="5,0,0,5"/>
+            <ComboBox ItemsSource="{Binding SortOptions}" 
+                      SelectedItem="{Binding CurrentSortDescription}" 
+                      DisplayMemberPath="DisplayName" 
+                      Grid.Column="2" Margin="5,0,5,5"/>
+        </Grid>
+
+        <ListBox ItemsSource="{Binding ItemsView}"  
                  Style="{StaticResource CardListStyle}"
                  SelectedItem="{Binding SelectedEntry}" 
-                 ItemContainerStyle="{StaticResource CardItemStyle}">
+                 ItemContainerStyle="{StaticResource CardItemStyle}"
+                 Grid.Row="1">
             
             <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -68,12 +91,19 @@
             </ListBox.ItemTemplate>
         </ListBox>
         <TextBlock Style="{StaticResource LibraryLoadingMessageStyle}"
-                           Text="Loading..."
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center" />
+                Text="Loading..."
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center" 
+                Grid.Row="1"/>
         <TextBlock Style="{StaticResource LibraryEmptyMessageStyle}"
                            Text="The library is empty."
                            HorizontalAlignment="Center"
-                           VerticalAlignment="Center" />
+                           VerticalAlignment="Center"
+                   Grid.Row="1"/>
+        <TextBlock Style="{StaticResource LibraryFilterMessageStyle}"
+                   Text="No anime match your filter."
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" 
+                   Grid.Row="1"/>
     </Grid>
 </UserControl>

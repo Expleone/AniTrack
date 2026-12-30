@@ -4,21 +4,54 @@ using AniTrack.Support;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
+using System.Windows.Data;
 
 namespace AniTrack.ViewModels
 {
+
+    public record StatusOption(string DisplayName, WatchStatus? Status);
+    public record SortOption(string DisplayName, string PropertyName, ListSortDirection Direction);
+
     public class LibraryViewModel : ViewModelBase
     {
         public ObservableCollection<LibraryEntryViewModel> Items { get; } = new ObservableCollection<LibraryEntryViewModel>();
         private readonly ILibraryStorage _storage;
         private bool _isLoading;
         private LibraryEntryViewModel? _selectedEntry;
+        private string? _filterText;
+        public StatusOption[] StatusOptions { get; } =
+        [
+            new StatusOption("All", null),
+            new StatusOption("Watching", WatchStatus.Watching),
+            new StatusOption("Completed", WatchStatus.Completed),
+            new StatusOption("On Hold", WatchStatus.OnHold),
+            new StatusOption("Dropped", WatchStatus.Dropped),
+            new StatusOption("Plan to Watch", WatchStatus.PlanToWatch)
+        ];
+        private StatusOption _filterStatus = new StatusOption("All", null);
+        private SortOption _currentSortDescription = new SortOption("Last Watched ⬇", nameof(LibraryEntryViewModel.LastWatched), ListSortDirection.Descending);
+        public SortOption[] SortOptions { get; } =
+        [
+            new SortOption("A-Z", nameof(LibraryEntryViewModel.Title), ListSortDirection.Ascending),
+            new SortOption("Z-A", nameof(LibraryEntryViewModel.Title), ListSortDirection.Descending),
+            new SortOption("Score ⬇", nameof(LibraryEntryViewModel.Score), ListSortDirection.Descending),
+            new SortOption("Score ⬆", nameof(LibraryEntryViewModel.Score), ListSortDirection.Ascending),
+            new SortOption("MAL Score ⬇", nameof(LibraryEntryViewModel.MALScore), ListSortDirection.Descending),
+            new SortOption("MAL Score ⬆", nameof(LibraryEntryViewModel.MALScore), ListSortDirection.Ascending),
+            new SortOption("Last Watched ⬇", nameof(LibraryEntryViewModel.LastWatched), ListSortDirection.Descending),
+            new SortOption("Last Watched ⬆", nameof(LibraryEntryViewModel.LastWatched), ListSortDirection.Ascending),
+            new SortOption("Progress ⬇", nameof(LibraryEntryViewModel.ProgressPercentage), ListSortDirection.Descending),
+            new SortOption("Progress ⬆", nameof(LibraryEntryViewModel.ProgressPercentage), ListSortDirection.Ascending)
+        ];
         private readonly IAnimeApi _animeApi;
         private readonly IDialogService _dialogService;
+
         public bool IsLoading { get => _isLoading; private set => SetProperty(ref _isLoading, value); }
         public RelayCommand ExportCommand { get; }
         public RelayCommand ImportCommand { get; }
+        public ICollectionView? ItemsView { get; private set; }
         private Task SaveAllAsync()
         {
             List<LibraryEntry> entries = Items.Select(vm => vm.Entry).ToList();
@@ -51,6 +84,10 @@ namespace AniTrack.ViewModels
             _dialogService = dialogService;
             ExportCommand = new RelayCommand(_ => ExportLibraryAsync());
             ImportCommand = new RelayCommand(_ => ImportLibraryAsync());
+            ItemsView = CollectionViewSource.GetDefaultView(Items);
+            ItemsView.Filter = item => FilterItem(item);
+            ItemsView.SortDescriptions.Clear();
+            ItemsView.SortDescriptions.Add(new SortDescription(_currentSortDescription.PropertyName, _currentSortDescription.Direction));
         }
 
         public LibraryEntryViewModel? SelectedEntry
@@ -70,6 +107,56 @@ namespace AniTrack.ViewModels
                 
             }
         }
+
+        public string? FilterText
+        {
+            get => _filterText;
+            set
+            {
+                if (SetProperty(ref _filterText, value))
+                {
+                    ItemsView?.Refresh();
+                }
+            }
+        }
+        public StatusOption FilterStatus
+        {
+            get => _filterStatus;
+            set
+            {
+                if (SetProperty(ref _filterStatus, value))
+                {
+                    ItemsView?.Refresh();
+                }
+            }
+        }
+        public SortOption CurrentSortDescription
+        {
+            get => _currentSortDescription;
+            set
+            {
+                if (SetProperty(ref _currentSortDescription, value))
+                {
+                    ItemsView?.SortDescriptions.Clear();
+                    ItemsView?.SortDescriptions.Add(new SortDescription(value.PropertyName, value.Direction));
+                }
+            }
+        }
+
+        private bool FilterItem(object item)
+        {
+            if (item is LibraryEntryViewModel entry)
+            {
+                bool matchesText = string.IsNullOrWhiteSpace(FilterText) ||
+                                   entry.Title.Contains(FilterText.Trim(), StringComparison.OrdinalIgnoreCase);
+                bool matchesStatus = FilterStatus.Status == null || entry.Status == FilterStatus.Status;
+                return matchesText && matchesStatus;
+            }
+            return false;
+        }
+
+        
+
 
         public async Task UpdateAnimeDetailsAsync(LibraryEntryViewModel entryViewModel)
         {
