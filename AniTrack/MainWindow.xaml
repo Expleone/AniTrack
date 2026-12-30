@@ -25,6 +25,12 @@
             <DataTemplate DataType="{x:Type vm:SearchResultViewModel}">
                 <views:SearchResultView />
             </DataTemplate>
+            <DataTemplate x:Key="EmptyDetailsTemplate">
+                <TextBlock Text="Select a show to view details"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </DataTemplate>
         </ResourceDictionary>
     </Window.Resources>
     <Window.InputBindings>
@@ -58,8 +64,18 @@
         <Border Grid.Column="1">
             <ContentControl Content="{Binding CurrentViewModel}" />
         </Border>
-        <Border Grid.Column="2" >
-            <ContentControl Content="{Binding CurrentViewModel.Details}" />
+        <Border Grid.Column="2">
+            <ContentControl Content="{Binding CurrentViewModel.Details}">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CurrentViewModel.Details}" Value="{x:Null}">
+                                <Setter Property="ContentTemplate" Value="{StaticResource EmptyDetailsTemplate}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+            </ContentControl>
         </Border>
     </Grid>
 

@@ -96,7 +96,7 @@
                 VerticalAlignment="Center" 
                 Grid.Row="1"/>
         <TextBlock Style="{StaticResource LibraryEmptyMessageStyle}"
-                           Text="The library is empty."
+                           Text="Your library is empty. Open Search to add your first show."
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
                    Grid.Row="1"/>
